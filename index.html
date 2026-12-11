@@ -330,6 +330,19 @@ body{background:var(--bg)}
 .totals .mid.pos{color:var(--good)} .totals .mid.neg{color:var(--bad)}
 @media (max-width:640px){.totals{grid-template-columns:1fr 1fr}.totals .tot:last-child{grid-column:1/-1}}
 .plan-card h3{font-size:16px;margin:0}
+.acc-tile.band-tile{flex-direction:row;padding:0;gap:0;overflow:hidden}
+.band-tile .band{width:68px;flex:none;display:grid;place-items:center}
+.band-tile .band .logo{box-shadow:0 2px 8px rgba(0,0,0,.18);border-radius:12px}
+.bt-body{flex:1;min-width:0;padding:16px 16px 14px 18px;display:flex;flex-direction:column;gap:3px}
+.bt-name{font:700 15px var(--f-display)}
+.band-tile .bal{font:800 26px var(--f-display);margin:8px 0 2px;letter-spacing:-.01em}
+.bt-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.bt-acts{display:flex;gap:6px;flex:none}
+.bt-ic{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .12s,color .12s,border-color .12s}
+.bt-ic svg{width:15px;height:15px}
+.bt-ic:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.acc-grid:has(.band-tile){grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.acc-grid .add-tile{min-height:140px}
 .loans{display:flex;flex-direction:column;gap:10px}
 .loan{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .loan-top{display:flex;align-items:center;gap:12px}
@@ -2027,13 +2040,23 @@ function vContas(){
   const tiles = CFG.accounts.map(a => {
     const b = balance(a), c = committedOf(a,b), grp = accGroup(a);
     const mIn = sum(txIn(mk(todayStr())), t=>Math.max(0,effect(t,a.id))), mOut = sum(txIn(mk(todayStr())), t=>Math.max(0,-effect(t,a.id)));
-    return `<article class="acc-tile">
-      <div class="row">${logoHTML(a,42)}<div class="grow"><div class="ellip" style="font-weight:700">${esc(a.name)}</div><div class="tiny muted ellip">${esc(bankName(a))}</div></div><span class="chip" style="color:${GROUPS[grp].color}">${GROUPS[grp].label}</span></div>
-      <div><div class="eyebrow">${ACC_TYPES[a.type]}</div><div class="bal money">${fmt(b)}</div>
-        ${c>0?`<div class="tiny" style="color:var(--warn)">${fmt(c)} comprometido · ${fmt(b-c)} livre</div>`:`<div class="tiny muted">Entrou ${fmt(mIn)} · saiu ${fmt(mOut)} neste mês</div>`}
-        ${(()=>{ const L = loans().filter(l=>l.accountId===a.id&&l.active!==false), ld = sum(L, l=>planStats(l).leftAmt); return ld>0 ? `<div class="tiny" style="color:var(--bad)">${L.length===1?"Empréstimo":L.length+" empréstimos"}: falta ${fmt(ld)}</div>` : ""; })()}
-        ${a.note?`<div class="tiny muted">${esc(a.note)}</div>`:""}</div>
-      <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn sm" data-act="edit-acc" data-id="${a.id}">${ico("edit")}Editar</button><button class="btn sm" data-act="adjust" data-id="${a.id}">Ajustar saldo</button><button class="btn sm" data-act="transfer" data-from="${a.id}">${ico("swap")}Transferir</button></div>
+    const bg = a.color || defaultColor(a);
+    const net = r2(mIn - mOut);
+    const kf = v => v>=1000 ? (v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil" : Math.round(v).toLocaleString("pt-BR");
+    const mov = mIn===0 && mOut===0 ? "sem movimento no mês" : [mIn>0?`<span class="pos">+${kf(mIn)}</span>`:"", mOut>0?`<span class="neg">−${kf(mOut)}</span>`:""].filter(Boolean).join(" · ")+" no mês";
+    const L = loans().filter(l=>l.accountId===a.id&&l.active!==false), ld = sum(L, l=>planStats(l).leftAmt);
+    return `<article class="acc-tile band-tile">
+      <div class="band" style="background:${esc(bg)}">${logoHTML(a,38)}</div>
+      <div class="bt-body">
+        <div class="bt-name ellip">${esc(a.name)}</div>
+        <div class="tiny muted ellip">${ACC_TYPES[a.type]||""}${bankName(a)!==a.name?` · ${esc(bankName(a))}`:""}</div>
+        <div class="bal money">${fmt(b)}</div>
+        ${c>0?`<div class="tiny" style="color:var(--warn)">${fmt(c)} comprometido · ${fmt(b-c)} livre</div>`:""}
+        ${ld>0?`<div class="tiny" style="color:var(--bad)">${L.length===1?"Empréstimo":L.length+" empréstimos"}: falta ${fmt(ld)}</div>`:""}
+        ${a.note?`<div class="tiny muted ellip">${esc(a.note)}</div>`:""}
+        <div class="bt-foot"><span class="tiny muted ellip">${mov}</span>
+          <span class="bt-acts"><button class="bt-ic" data-act="edit-acc" data-id="${a.id}" title="Editar" aria-label="Editar ${esc(a.name)}">${ico("edit")}</button><button class="bt-ic" data-act="transfer" data-from="${a.id}" title="Transferir" aria-label="Transferir de ${esc(a.name)}">${ico("swap")}</button><button class="bt-ic" data-act="adjust" data-id="${a.id}" title="Ajustar saldo" aria-label="Ajustar saldo de ${esc(a.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></span></div>
+      </div>
     </article>`; }).join("");
   const byBank = {}; CFG.accounts.forEach(a => { const k = bankName(a); (byBank[k] ||= {ent:a, v:0}).v += balance(a); });
   return `<div class="grid">
