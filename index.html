@@ -330,6 +330,27 @@ body{background:var(--bg)}
 .totals .mid.pos{color:var(--good)} .totals .mid.neg{color:var(--bad)}
 @media (max-width:640px){.totals{grid-template-columns:1fr 1fr}.totals .tot:last-child{grid-column:1/-1}}
 .plan-card h3{font-size:16px;margin:0}
+.cal3-body{display:grid;grid-template-columns:1fr 280px;gap:36px}
+.c3-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px}
+.c3-h{font:700 11px var(--f-display);letter-spacing:.08em;color:var(--muted);text-align:center;padding-bottom:10px}
+.c3d{background:none;border:0;padding:4px 0 6px;cursor:pointer;font:inherit;color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px}
+.c3d .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-display);transition:background .15s,color .15s}
+.c3d:hover .n{background:var(--surface-2)}
+.c3d .v{font:600 11px var(--f-display);color:var(--muted);height:14px} .c3d .v.hi{color:var(--accent);font-weight:800}
+.c3d .dots{display:flex;gap:3px;height:5px} .c3d .dots i{width:5px;height:5px;border-radius:50%;display:block}
+.c3d .dots .in{background:var(--good)} .c3d .dots .due{background:var(--pink)} .c3d .dots .paid{background:var(--line)}
+.c3d.future .n{color:var(--muted);font-weight:500}
+.c3d.today .n{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
+.c3d.sel .n{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.c3-side{display:flex;flex-direction:column;gap:4px;padding-left:32px;border-left:1px solid var(--line);min-width:0}
+.c3-date{font:800 30px/1.1 var(--f-month);color:var(--accent);margin:2px 0 4px}
+.c3-total{font-size:14px;color:var(--muted);margin-bottom:14px} .c3-total .money{font:800 16px var(--f-display);color:var(--fg)}
+.c3-list{display:flex;flex-direction:column;gap:2px;flex:1}
+.c3-item{display:flex;align-items:center;gap:10px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:14px;color:var(--fg);text-align:left;cursor:pointer}
+div.c3-item{cursor:default} .c3-item .grow{flex:1;min-width:0} .c3-item b{font:700 14px var(--f-display)}
+.c3-add{align-self:flex-start;margin-top:14px;display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;font:700 13px var(--f-display);color:var(--accent);cursor:pointer}
+.c3-add svg{width:15px;height:15px}
+@media (max-width:900px){.cal3-body{grid-template-columns:1fr;gap:20px}.c3-side{padding-left:0;border-left:0;padding-top:18px;border-top:1px solid var(--line)}.c3d .n{width:32px;height:32px;font-size:13px}.c3d .v{font-size:10px}}
 .home-hero{display:grid;grid-template-columns:1.25fr 1fr;gap:8px 36px;padding:26px 28px;position:relative;overflow:hidden;background:linear-gradient(160deg,var(--surface) 55%,var(--accent-soft))}
 .home-hero::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:repeating-linear-gradient(90deg,var(--sky) 0 22px,transparent 22px 44px)}
 .home-hero > *{min-width:0}
@@ -1676,22 +1697,41 @@ function monthDues(key){
 }
 function calendarCard(key){
   const td = todayStr(), n = daysIn(key), first = new Date(+key.slice(0,4), +key.slice(5,7)-1, 1).getDay();
-  const spend = {}; txIn(key).forEach(t => { if (t.type==="despesa"||t.type==="credito") spend[t.date] = (spend[t.date]||0) + t.amount; });
-  const income = {}; txIn(key).forEach(t => { if (t.type==="receita") income[t.date] = true; });
+  const nomeMes = MESES[+key.slice(5)-1];
+  const txs = txIn(key), spend = {}, income = {};
+  txs.forEach(t => {
+    if (t.type==="despesa"||t.type==="credito") spend[t.date] = (spend[t.date]||0) + t.amount;
+    if (t.type==="receita") income[t.date] = (income[t.date]||0) + t.amount;
+  });
   const dues = {}; monthDues(key).forEach(d => { (dues[d.date] ||= []).push(d); });
-  const max = Math.max(1, ...Object.values(spend));
-  let cells = "";
-  for (let i=0;i<first;i++) cells += `<span class="cal-pad"></span>`;
+  const inMonth = d => d && mk(d)===key;
+  const sel = inMonth(UI.calDay) ? UI.calDay : inMonth(td) ? td : dateIn(key,1);
+  const top3 = Object.entries(spend).sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>x[0]);
+  const short = v => v>=1000 ? (v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil" : Math.round(v).toLocaleString("pt-BR");
+
+  let cells = ["D","S","T","Q","Q","S","S"].map(x=>`<span class="c3-h">${x}</span>`).join("");
+  for (let i=0;i<first;i++) cells += `<span></span>`;
   for (let d=1; d<=n; d++){
     const date = dateIn(key,d), v = spend[date]||0, du = dues[date]||[], open = du.some(x=>!x.paid);
-    const lvl = v>0 ? Math.max(.18, Math.sqrt(v/max)) : 0;
-    cells += `<button type="button" class="cal-d ${date===td?"today":""} ${date>td?"future":""} ${open?"due":du.length?"due paid":""}" data-act="day" data-date="${date}" aria-label="${d} de ${MESES[+key.slice(5)-1]}${v>0?", gastou "+fmt(v):""}${du.length?", "+du.length+" vencimento(s)":""}">
-      <span class="n">${d}</span>${v>0?`<span class="dot" style="opacity:${lvl.toFixed(2)};transform:scale(${(.6+lvl*.6).toFixed(2)})"></span>`:income[date]?`<span class="dot in"></span>`:`<span class="dot none"></span>`}</button>`;
+    cells += `<button type="button" class="c3d ${date===td?"today":""} ${date>td?"future":""} ${date===sel?"sel":""}" data-act="cal-sel" data-date="${date}" aria-pressed="${date===sel}" aria-label="${d} de ${nomeMes}${v>0?", gastou "+fmt(v):""}${income[date]?", entrou "+fmt(income[date]):""}${du.length?", vencimento":""}">
+      <span class="n">${d}</span><span class="v money ${top3.includes(date)?"hi":""}">${v>0?short(v):""}</span>
+      <span class="dots">${income[date]?`<i class="in"></i>`:""}${open?`<i class="due"></i>`:du.length?`<i class="paid"></i>`:""}</span></button>`;
   }
-  const busiest = Object.entries(spend).sort((a,b)=>b[1]-a[1])[0];
-  return `<section class="card s7 cal-card"><div class="card-h"><div><h2>Calendário de ${MESES[+key.slice(5)-1]}</h2><div class="sub">${busiest?`Dia de mais gasto: ${dBR(busiest[0])} · ${fmt(busiest[1])}`:"Toque num dia para ver o que aconteceu"}</div></div></div>
-    <div class="cal">${["D","S","T","Q","Q","S","S"].map(x=>`<span class="cal-h">${x}</span>`).join("")}${cells}</div>
-    <div class="cal-legend tiny muted"><span><span class="dot"></span>gastos (mais forte = mais gasto)</span><span><span class="dot in"></span>entrada</span><span><span class="ring"></span>vencimento</span></div></section>`;
+
+  const [, sm, sd] = sel.split("-"), dow = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"][new Date(+sel.slice(0,4), +sm-1, +sd).getDay()];
+  const dayTx = txs.filter(t=>t.date===sel), dayDues = dues[sel]||[];
+  const items = dayTx.map(t => { const c = catById(t.catId), inc = t.type==="receita"; return `<button class="c3-item" data-act="edit-tx" data-id="${t.id}"><span class="swatch" style="background:${t.type==="transfer"?"var(--line)":catColor(c)}"></span><span class="grow ellip">${esc(t.desc||c?.name||({transfer:"Transferência",receita:"Receita",ajuste:"Ajuste de saldo"}[t.type]||"Lançamento"))}</span><b class="money ${inc?"pos":""}">${inc?"+":""}${fmt(t.amount)}</b></button>`; }).join("")
+    + dayDues.map(x => `<div class="c3-item"><span class="swatch" style="background:${x.paid?"var(--good)":"var(--pink)"}"></span><span class="grow ellip">${esc(x.name)} <span class="muted">· ${x.paid?"pago":"vence hoje"}</span></span><b class="money">${fmt(x.amount)}</b></div>`).join("");
+  const daySpent = spend[sel]||0;
+  return `<section class="card s12 cal3"><div class="cal3-body">
+    <div class="c3-grid">${cells}</div>
+    <aside class="c3-side">
+      <span class="eyebrow">${dow}${sel===td?" · hoje":""}</span>
+      <b class="c3-date">${+sd} de ${nomeMes}</b>
+      <div class="c3-total">${daySpent>0?`<span class="money">${fmt(daySpent)}</span> gastos`:`<span class="muted">Nenhum gasto</span>`}</div>
+      <div class="c3-list">${items||`<div class="muted tiny">Nada lançado neste dia.</div>`}</div>
+      <button type="button" class="c3-add" data-act="new-tx-on" data-date="${sel}">${ico("plus")}Lançar neste dia</button>
+    </aside></div></section>`;
 }
 function setupCard(){
   const steps = [
@@ -1847,7 +1887,7 @@ function vGeral(){
   const rem = key===mk(todayStr()) ? remindersCard() : "";
   const tab = ["resumo","mes","patrimonio"].includes(UI.homeTab) ? UI.homeTab : (lsGet("mf-home-tab")||"resumo");
   const tabs = `<div class="s12 home-tabs"><div class="seg" role="tablist" aria-label="Seções da visão geral">${[["resumo","Resumo"],["mes","Mês em detalhe"],["patrimonio","Patrimônio"]].map(([k,l])=>`<button type="button" role="tab" data-act="home-tab" data-t="${k}" aria-pressed="${tab===k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div></div>`;
-  const body = tab==="mes" ? `${calendarCard(key)}${budCard}${alertCard}${forecastCard()}`
+  const body = tab==="mes" ? `${calendarCard(key)}${budCard.replace('class="card s5"','class="card s12"')}${alertCard}${forecastCard()}`
     : tab==="patrimonio" ? `${strip}${accCard}${cardCard}${goalCard}${patCard}`
     : `${salCard}${dueCard}${planCard}${whereCard}${topCard}`;
   return `${tripBanner()}<div class="grid">${retroCard}${rem}${setupCard()}${hero}${tabs}${body}</div>`;
@@ -3516,6 +3556,7 @@ document.addEventListener("click", e => {
     case "quick-home": { const i = +el.dataset.i; txModal(null); if (QUICK[i]) applyQuick(i); break; }
     case "cat-detail": catDetailModal(id||"", UI.month); break;
     case "day": dayDetailModal(el.dataset.date); break;
+    case "cal-sel": UI.calDay = el.dataset.date; render(); if (window.matchMedia("(max-width:760px)").matches) document.querySelector(".c2-side")?.scrollIntoView({behavior:"smooth",block:"nearest"}); break;
     case "new-tx-on": { closeModal(); txModal(null); const f = document.getElementById("mform"); if (f?.date) f.date.value = el.dataset.date; break; }
     case "home-tab": UI.homeTab = el.dataset.t; lsSet("mf-home-tab", el.dataset.t); render(); break;
     case "setup-off": lsSet("mf-setup-off","1"); render(); break;
