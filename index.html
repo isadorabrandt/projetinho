@@ -322,6 +322,17 @@ table.t th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:va
 :root[data-skin="basico"][data-theme="dark"]{--hero:#151C3D}
 body{background:var(--bg)}
 .hero-card{border-top:0;position:relative;overflow:hidden;padding-top:24px}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 20px;align-items:start}
+.totals .tot{display:flex;flex-direction:column;gap:2px;min-width:0}
+.totals .tot-main{grid-column:1/-1;padding-bottom:12px;border-bottom:1.5px dashed var(--line)}
+.totals .lbl{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.totals .mid.pos{color:var(--good)} .totals .mid.neg{color:var(--bad)}
+@media (max-width:640px){.totals{grid-template-columns:1fr 1fr}.totals .tot:last-child{grid-column:1/-1}}
+.plan-card h3{font-size:16px;margin:0}
+.plan-card .plan-val{font:800 22px/1 var(--f-display);color:var(--accent)} .plan-card .plan-val.neg{color:var(--bad)}
+.plan-card .segbar{height:8px}
+.plan-card .plan-right{margin-left:auto} @media (max-width:640px){.plan-card .plan-right{margin-left:0}}
+.plan-card .legend .val{font-weight:500;font-size:14px}
 .hero-card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:repeating-linear-gradient(90deg,var(--sky) 0 22px,transparent 22px 44px)}
 h2,h3,.big,.mid,.statstrip .v,.acc-tile .bal{font-family:var(--f-display);letter-spacing:-.01em}
 h1{font-family:var(--f-month);font-variation-settings:"SOFT" 100,"WONK" 0;letter-spacing:-.005em}
@@ -1542,18 +1553,27 @@ function vGeral(){
   const over = P.livre < 0;
   const perDay = P.daysLeft && P.livre>0 ? P.livre / P.daysLeft : null;
 
+  const mes = MESES[+key.slice(5)-1];
+  const saldoMes = r2(P.received - P.gastos);
   const hero = `<section class="card s8 hero-card">
-    <div class="card-h"><div><h2>Livre para gastar</h2><div class="sub">Depois da economia, das contas e do que já saiu em ${MESES[+key.slice(5)-1]}</div></div></div>
-    <div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:16px">
-      <div class="big money ${over?"neg":""}">${fmt(P.livre)}</div>
-      <div class="stack" style="gap:2px;padding-bottom:4px">
-        ${over?`<span class="chip bad">Passou ${fmt(-P.livre)} do plano</span>`:perDay!=null?`<span class="chip good">≈ ${fmt(perDay)} por dia · ${P.daysLeft} ${P.daysLeft===1?"dia":"dias"}</span>`:`<span class="chip">Mês encerrado</span>`}
-        ${P.planned>0?`<span class="tiny muted">Considera o salário previsto de ${fmt(P.planned)}</span>`:""}
-      </div>
+    <div class="card-h"><div><h2>Seus números de ${mes}</h2><div class="sub">Valores reais, sem descontar planos ou previsões</div></div></div>
+    <div class="totals">
+      <div class="tot tot-main"><span class="lbl">Tenho agora</span><span class="big money ${W.bruto<0?"neg":""}">${fmt(W.bruto)}</span><span class="tiny muted">soma de todas as contas</span></div>
+      <div class="tot"><span class="lbl">Entrou em ${mes}</span><span class="mid money pos">${fmt(P.received)}</span><span class="tiny muted">receitas lançadas</span></div>
+      <div class="tot"><span class="lbl">Gastei em ${mes}</span><span class="mid money neg">${fmt(P.gastos)}</span><span class="tiny muted">despesas e compras no cartão</span></div>
+      <div class="tot"><span class="lbl">Resultado do mês</span><span class="mid money ${saldoMes<0?"neg":"pos"}">${saldoMes>0?"+":""}${fmt(saldoMes)}</span><span class="tiny muted">entrou − gastei</span></div>
     </div>
+  </section>`;
+
+  const planCard = `<section class="card s12 plan-card">
+    <div class="card-h" style="flex-wrap:wrap"><div class="grow"><h3>Livre para gastar</h3><div class="sub">Planejamento: descontando economia, contas a pagar e o que já saiu</div></div>
+      <div class="row plan-right" style="gap:10px;flex-wrap:wrap">
+        <span class="plan-val money ${over?"neg":""}">${fmt(P.livre)}</span>
+        ${over?`<span class="chip bad">Passou ${fmt(-P.livre)} do plano</span>`:perDay!=null?`<span class="chip good">≈ ${fmt(perDay)} por dia · ${P.daysLeft} ${P.daysLeft===1?"dia":"dias"}</span>`:`<span class="chip">Mês encerrado</span>`}
+      </div></div>
     <div class="segbar" role="img" aria-label="Divisão da renda do mês">${seg(P.economia,"var(--seg-save)")}${seg(P.gastos,"var(--seg-spend)")}${seg(P.pend,"var(--seg-bills)")}${seg(Math.max(0,P.livre),"var(--seg-free)")}</div>
     <div class="legend">
-      <div><span class="lbl">Renda do mês</span><span class="val money">${fmt(P.renda)}</span></div>
+      <div><span class="lbl">Renda do mês</span><span class="val money">${fmt(P.renda)}</span>${P.planned>0?`<span class="tiny muted">inclui salário previsto</span>`:""}</div>
       <div><span class="lbl"><i style="background:var(--seg-save)"></i>Guardar</span><span class="val money">${fmt(P.economia)} <span class="tiny muted">${pct(P.economia)}</span></span></div>
       <div><span class="lbl"><i style="background:var(--seg-spend)"></i>Gasto até agora</span><span class="val money">${fmt(P.gastos)} <span class="tiny muted">${pct(P.gastos)}</span></span></div>
       <div><span class="lbl"><i style="background:var(--seg-bills)"></i>Contas a pagar</span><span class="val money">${fmt(P.pend)} <span class="tiny muted">${pct(P.pend)}</span></span></div>
@@ -1628,7 +1648,7 @@ function vGeral(){
   const prevK = addM(mk(todayStr()),-1);
   const retroCard = (+todayStr().slice(8,10) <= 10 && CFG.retroSeen !== prevK && (txIn(prevK).length || spentIn(prevK)>0)) ? `<section class="card s12 retro-card"><div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:200px"><h2>Sua retrospectiva de ${MESES[+prevK.slice(5)-1]} está pronta</h2><div class="tiny muted">Quanto entrou, quanto guardou, onde mais gastou e a comparação com o mês anterior.</div></div><button class="btn primary" data-act="retro" data-k="${prevK}">Ver retrospectiva</button><button class="btn ghost sm" data-act="retro-skip" data-k="${prevK}">Agora não</button></div></section>` : "";
   const rem = key===mk(todayStr()) ? remindersCard() : "";
-  return `${tripBanner()}<div class="grid">${retroCard}${rem}${hero}${salCard}${alertCard}${strip}${accCard}${cardCard}${budCard}${dueCard}${goalCard}${patCard}${forecastCard()}</div>`;
+  return `${tripBanner()}<div class="grid">${retroCard}${rem}${hero}${salCard}${alertCard}${strip}${planCard}${accCard}${cardCard}${budCard}${dueCard}${goalCard}${patCard}${forecastCard()}</div>`;
 }
 function wealthHistory(n){
   const end = UI.month > mk(todayStr()) ? mk(todayStr()) : UI.month, out=[];
