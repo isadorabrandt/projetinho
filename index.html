@@ -1277,7 +1277,9 @@ function palMap(){
 }
 function catColor(c){ if (!c) return "var(--c8)"; const i = palMap()[c.id] ?? 0; return `var(--c${i+1})`; }
 const budgetOf = (cat, key) => CFG.budgetOverrides?.[key]?.[cat.id] ?? (+cat.budget||0);
-const billPaid = (b, key) => txIn(key).some(t=>t.billId===b.id);
+const billPaid = (b, key) => (b.paidOutside||[]).includes(key) || txIn(key).some(t=>t.billId===b.id);
+// Conta marcada como paga sem lançamento (já estava paga antes de entrar no app ou paga por fora)
+function setBillPaidOutside(b, key, on){ const s = new Set(b.paidOutside||[]); on ? s.add(key) : s.delete(key); b.paidOutside = [...s].sort(); }
 
 function monthPlan(key){
   const received = incomeIn(key);
@@ -1625,10 +1627,10 @@ function vGeral(){
   // vencimentos
   const due = [];
   CFG.cards.forEach(c => { const inv = invoiceOf(c,key); if (inv.total>0) due.push({date:inv.dueDate, name:"Fatura "+c.name, amount:inv.remaining||inv.total, paid:inv.remaining<=0.004, act:`data-act="pay-invoice" data-id="${c.id}" data-k="${key}"`, ent:c}); });
-  CFG.bills.filter(b=>b.active!==false).forEach(b => due.push({date:dateIn(key,b.day), name:b.name, amount:+b.amount||0, paid:billPaid(b,key), act:`data-act="pay-bill" data-id="${b.id}"`, ent:accById(b.accountId)}));
+  CFG.bills.filter(b=>b.active!==false).forEach(b => due.push({date:dateIn(key,b.day), name:b.name, amount:+b.amount||0, paid:billPaid(b,key), act:`data-act="pay-bill" data-id="${b.id}"`, out:b.id, ent:accById(b.accountId)}));
   planDue(key).forEach(x => due.push({date:x.date, name:`${x.p.name} · ${x.k}/${x.p.n}`, amount:x.amount, paid:x.paid, act:`data-act="pay-plan" data-id="${x.p.id}"`, ent:accById(x.p.accountId)}));
   due.sort((a,b)=>a.date<b.date?-1:1);
-  const dueRows = due.map(d => `<div class="li">${logoHTML(d.ent||{bank:"outro",name:d.name},30)}<div class="grow"><div class="ellip" style="font-weight:600">${esc(d.name)}</div><div class="tiny muted">vence ${dBR(d.date)}</div></div><div class="amt">${fmt(d.amount)}</div>${d.paid?`<span class="chip good">Pago</span>`:`<button class="btn sm" ${d.act}>Pagar</button>`}</div>`).join("");
+  const dueRows = due.map(d => `<div class="li">${logoHTML(d.ent||{bank:"outro",name:d.name},30)}<div class="grow"><div class="ellip" style="font-weight:600">${esc(d.name)}</div><div class="tiny muted">vence ${dBR(d.date)}</div></div><div class="amt">${fmt(d.amount)}</div>${d.paid?`<span class="chip good">Pago</span>`:`<button class="btn sm" ${d.act}>Pagar</button>${d.out?`<button class="btn sm ghost" data-act="bill-paid-out" data-id="${d.out}" title="Marcar como paga sem criar lançamento">Já paguei</button>`:""}`}</div>`).join("");
   const dueCard = `<section class="card s5"><div class="card-h"><div><h2>Vencimentos de ${MESES[+key.slice(5)-1]}</h2><div class="sub">${due.filter(d=>d.paid).length} de ${due.length} pagos</div></div><div class="actions"><button class="btn sm ghost" data-act="nav" data-v="fixas">Contas fixas</button></div></div>${dueRows?`<div class="list">${dueRows}</div>`:`<div class="empty">Nada para pagar neste mês.</div>`}</section>`;
 
   // metas + patrimônio
@@ -1871,6 +1873,7 @@ function vFixas(){
     if (b.active===false) return `<span class="chip">Pausada</span>`;
     const t = txIn(key).find(x=>x.billId===b.id);
     if (t) return `<span class="chip good">Paga em ${dBR(t.date)}</span>`;
+    if ((b.paidOutside||[]).includes(key)) return `<span class="chip good">Paga</span>`;
     const d = dateIn(key,b.day);
     if (key<cur || (key===cur && d<td)) return `<span class="chip bad">Atrasada</span>`;
     if (key===cur && d===td) return `<span class="chip warn">Vence hoje</span>`;
@@ -1881,7 +1884,7 @@ function vFixas(){
       <div class="grow"><div class="ellip" style="font-weight:600">${esc(b.name)}</div><div class="tiny muted ellip">todo dia ${b.day}${a?` · ${esc(a.name)}`:""}</div></div>
       ${c?`<span class="chip catc"><span class="swatch" style="background:${catColor(c)};width:7px;height:7px"></span>${esc(c.name)}</span>`:""}
       ${status(b)}<div class="amt" style="min-width:6.5em;text-align:right">${fmt(b.amount)}</div>
-      <div class="row" style="gap:6px">${b.active!==false && !paid?`<button class="btn sm primary" data-act="pay-bill" data-id="${b.id}">Pagar</button>`:""}<button class="icon-btn" data-act="edit-bill" data-id="${b.id}" aria-label="Editar ${esc(b.name)}">${ico("edit")}</button></div>
+      <div class="row" style="gap:6px">${b.active!==false && !paid?`<button class="btn sm primary" data-act="pay-bill" data-id="${b.id}">Pagar</button><button class="btn sm ghost" data-act="bill-paid-out" data-id="${b.id}" title="Marcar como paga sem criar lançamento">Já paguei</button>`:""}${(b.paidOutside||[]).includes(key)?`<button class="btn sm ghost" data-act="bill-unpaid-out" data-id="${b.id}" title="Voltar a pendente">Desfazer</button>`:""}<button class="icon-btn" data-act="edit-bill" data-id="${b.id}" aria-label="Editar ${esc(b.name)}">${ico("edit")}</button></div>
     </div>`; }).join("");
   const inc = +CFG.income.amount||0;
   return `<div class="grid">
@@ -2803,10 +2806,13 @@ function billModal(b){
     <div class="frow"><div class="field"><label for="m-bday">Dia do vencimento</label><input id="m-bday" name="day" type="number" min="1" max="31" value="${b.day}"></div>
     <div class="field"><label for="m-bcat">Categoria</label><select id="m-bcat" name="catId"><option value="">—</option>${CFG.categories.filter(c=>c.kind==="despesa").map(c=>`<option value="${c.id}" ${c.id===b.catId?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div></div>
     ${accSelect("accountId", b.accountId, "Paga com a conta")}
-    <label class="check"><input type="checkbox" name="active" ${b.active!==false?"checked":""}>Ativa</label>`,
+    <label class="check"><input type="checkbox" name="active" ${b.active!==false?"checked":""}>Ativa</label>
+    ${b.id && txIn(UI.month).some(t=>t.billId===b.id) ? `<div class="tiny muted">Já existe um pagamento lançado para ${mLabel(UI.month).toLowerCase()}.</div>`
+      : `<label class="check"><input type="checkbox" name="paidNow" ${(b.paidOutside||[]).includes(UI.month)?"checked":""}>Já está paga em ${mLabel(UI.month).toLowerCase()} <span class="tiny muted">(não cria lançamento nem mexe no saldo)</span></label>`}`,
     del: isNew ? null : () => { CFG.bills = CFG.bills.filter(x=>x.id!==b.id); saveCfg(); toast("Conta fixa excluída"); },
     onSubmit: () => { const v = fd(); if (!v.name.trim()) return mErr("Dê um nome.");
       const n = {...b, id:b.id||uid(), name:v.name.trim(), amount:parseMoney(v.amount), day:Math.max(1,Math.min(31,+v.day||1)), catId:v.catId, accountId:v.accountId, active:!!v.active};
+      if (!txIn(UI.month).some(t=>t.billId===n.id)) setBillPaidOutside(n, UI.month, !!v.paidNow);
       const i = CFG.bills.findIndex(x=>x.id===n.id); if (i>=0) CFG.bills[i]=n; else CFG.bills.push(n);
       saveCfg(); closeModal(); toast("Conta fixa salva"); render(); }});
 }
@@ -3307,6 +3313,8 @@ document.addEventListener("click", e => {
     case "sel-card": walletFlip(() => { if (UI.walletOpen && UI.cardId===id) UI.walletOpen = false; else { UI.cardId = id; UI.walletOpen = true; } render(); }); break;
     case "pay-invoice": payInvoiceModal(cardById(id), el.dataset.k); break;
     case "pay-bill": payBill(CFG.bills.find(b=>b.id===id)); break;
+    case "bill-paid-out": { const b = CFG.bills.find(x=>x.id===id); if (b){ setBillPaidOutside(b, UI.month, true); saveCfg(); toast(`${b.name} marcada como paga, sem novo lançamento`); render(); } break; }
+    case "bill-unpaid-out": { const b = CFG.bills.find(x=>x.id===id); if (b){ setBillPaidOutside(b, UI.month, false); saveCfg(); toast(`${b.name} voltou para pendente`); render(); } break; }
     case "salary": salaryModal(); break;
     case "split": splitModal(salaryTx(UI.month)[0]?.accountId); break;
     case "edit-budget": budgetModal(catById(id)); break;
