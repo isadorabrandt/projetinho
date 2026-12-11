@@ -330,6 +330,19 @@ body{background:var(--bg)}
 .totals .mid.pos{color:var(--good)} .totals .mid.neg{color:var(--bad)}
 @media (max-width:640px){.totals{grid-template-columns:1fr 1fr}.totals .tot:last-child{grid-column:1/-1}}
 .plan-card h3{font-size:16px;margin:0}
+.pbar-wrap{position:relative;margin:4px 0 26px}
+.plan-card .pbar{height:12px}
+.pace-mk{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--fg);border-radius:2px;transform:translateX(-1px)}
+.pace-mk span{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font:700 10.5px var(--f-display);color:var(--fg);white-space:nowrap;letter-spacing:.02em}
+.eq{display:flex;flex-wrap:wrap;gap:10px 0;align-items:flex-end}
+.eq-t{display:flex;align-items:flex-end;flex:1 1 150px;min-width:0}
+.eq-t > div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.eq-op{font:800 20px var(--f-display);color:var(--muted);width:26px;flex:none;padding-bottom:1px}
+.eq .lbl{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px} .eq .lbl i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.eq b{font:700 16px var(--f-display)}
+.eq-t:last-child b{font-weight:800}
+.pace-txt{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted)} .pace-txt b{color:var(--fg)} .pace-txt b.pos{color:var(--good)} .pace-txt b.neg{color:var(--bad)}
+@media (max-width:640px){.eq-t{flex:1 1 45%}.eq-t:first-child{flex-basis:100%}.eq-t:last-child{flex-basis:100%}}
 .cal3-body{display:grid;grid-template-columns:1fr 280px;gap:36px}
 .c3-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px}
 .c3-h{font:700 11px var(--f-display);letter-spacing:.08em;color:var(--muted);text-align:center;padding-bottom:10px}
@@ -1788,20 +1801,34 @@ function vGeral(){
     ${picks.length?`<div class="hh-quick"><span class="eyebrow">Lançar de novo</span><div class="qrow">${picks.map((q,i)=>`<button class="qchip" data-act="quick-home" data-i="${i}"><span class="swatch" style="background:${catColor(q.cat)}"></span>${esc(q.t.desc||q.cat.name)} <span class="muted money">${fmt(q.t.amount)}</span></button>`).join("")}<button class="qchip more" data-act="new-tx">${ico("plus")}Outro</button></div></div>`:""}
   </section>`;
 
+  // Quanto ainda posso gastar: renda − guardar − contas a pagar − já gastei = sobra
+  const varBudget = Math.max(0, r2(P.renda - P.economia - P.pend));         // o que dava para gastar no mês inteiro
+  const isCur = key===mk(todayStr()), dNow = +todayStr().slice(8,10), dTot = daysIn(key);
+  const frac = isCur ? dNow/dTot : key < mk(todayStr()) ? 1 : 0;
+  const ideal = r2(varBudget*frac), diff = r2(P.gastos - ideal);
+  const pbase = Math.max(P.renda, P.economia + P.pend + P.gastos, 1);
+  const pseg = (v,c,l) => v>0 ? `<span style="width:${(v/pbase*100).toFixed(2)}%;background:${c}" title="${l}: ${esc(fmt(v))}"></span>` : "";
+  const markerX = ((P.economia + P.pend + ideal)/pbase*100);
+  const term = (op, lbl, v, color, cls="") => `<div class="eq-t">${op?`<span class="eq-op">${op}</span>`:""}<div><span class="lbl">${color?`<i style="background:${color}"></i>`:""}${lbl}</span><b class="money ${cls}">${fmt(v)}</b></div></div>`;
+  const paceTxt = !isCur || varBudget<=0 ? "" : P.gastos <= ideal
+    ? `Hoje é dia ${dNow} de ${dTot}: no ritmo certo daria para ter gasto até <b class="money">${fmt(ideal)}</b>. Você gastou <b class="money">${fmt(P.gastos)}</b>, então está <b class="pos">${fmt(-diff)} abaixo</b> do ritmo.`
+    : `Hoje é dia ${dNow} de ${dTot}: no ritmo certo daria para ter gasto até <b class="money">${fmt(ideal)}</b>. Você gastou <b class="money">${fmt(P.gastos)}</b>, então está <b class="neg">${fmt(diff)} acima</b> do ritmo.`;
   const planCard = `<section class="card s12 plan-card">
-    <div class="card-h" style="flex-wrap:wrap"><div class="grow"><h3>Livre para gastar</h3><div class="sub">Planejamento: descontando economia, contas a pagar e o que já saiu</div></div>
-      <div class="row plan-right" style="gap:10px;flex-wrap:wrap">
+    <div class="card-h" style="flex-wrap:wrap"><div class="grow"><h2>Quanto ainda posso gastar</h2><div class="sub">Até o fim de ${mes}, depois de guardar e pagar as contas</div></div>
+      <div class="row plan-right" style="gap:10px;flex-wrap:wrap;align-items:center">
         <span class="plan-val money ${over?"neg":""}">${fmt(P.livre)}</span>
-        ${over?`<span class="chip bad">Passou ${fmt(-P.livre)} do plano</span>`:perDay!=null?`<span class="chip good">≈ ${fmt(perDay)} por dia · ${P.daysLeft} ${P.daysLeft===1?"dia":"dias"}</span>`:`<span class="chip">Mês encerrado</span>`}
+        ${over?`<span class="chip bad">Passou ${fmt(-P.livre)} do que dava</span>`:perDay!=null?`<span class="chip good">≈ ${fmt(perDay)} por dia · ${P.daysLeft} ${P.daysLeft===1?"dia":"dias"}</span>`:`<span class="chip">Mês encerrado</span>`}
       </div></div>
-    <div class="segbar" role="img" aria-label="Divisão da renda do mês">${seg(P.economia,"var(--seg-save)")}${seg(P.gastos,"var(--seg-spend)")}${seg(P.pend,"var(--seg-bills)")}${seg(Math.max(0,P.livre),"var(--seg-free)")}</div>
-    <div class="legend">
-      <div><span class="lbl">Renda do mês</span><span class="val money">${fmt(P.renda)}</span>${P.planned>0?`<span class="tiny muted">inclui salário previsto</span>`:""}</div>
-      <div><span class="lbl"><i style="background:var(--seg-save)"></i>Guardar</span><span class="val money">${fmt(P.economia)} <span class="tiny muted">${pct(P.economia)}</span></span></div>
-      <div><span class="lbl"><i style="background:var(--seg-spend)"></i>Gasto até agora</span><span class="val money">${fmt(P.gastos)} <span class="tiny muted">${pct(P.gastos)}</span></span></div>
-      <div><span class="lbl"><i style="background:var(--seg-bills)"></i>Contas a pagar</span><span class="val money">${fmt(P.pend)} <span class="tiny muted">${pct(P.pend)}</span></span></div>
-      <div><span class="lbl"><i style="background:var(--seg-free)"></i>Sobra</span><span class="val money ${over?"neg":"pos"}">${fmt(P.livre)}</span></div>
+    <div class="pbar-wrap"><div class="segbar pbar" role="img" aria-label="Divisão da renda do mês">${pseg(P.economia,"var(--seg-save)","Guardar")}${pseg(P.pend,"var(--seg-bills)","Contas a pagar")}${pseg(P.gastos,"var(--seg-spend)","Já gastei")}${pseg(Math.max(0,P.livre),"var(--seg-free)","Ainda posso gastar")}</div>
+      ${isCur && varBudget>0 ? `<span class="pace-mk" style="left:${Math.min(100,markerX).toFixed(2)}%"><span>ritmo de hoje</span></span>`:""}</div>
+    <div class="eq">
+      ${term("", P.planned>0?"Renda do mês (com salário previsto)":"Renda do mês", P.renda, "")}
+      ${term("−","Guardar", P.economia, "var(--seg-save)")}
+      ${term("−","Contas a pagar", P.pend, "var(--seg-bills)")}
+      ${term("−","Já gastei", P.gastos, "var(--seg-spend)")}
+      ${term("=","Ainda posso gastar", P.livre, "var(--seg-free)", over?"neg":"pos")}
     </div>
+    ${paceTxt?`<div class="pace-txt">${paceTxt}</div>`:""}
   </section>`;
 
   const sal = salaryTx(key), metaOk = P.saved >= P.meta - 0.004;
