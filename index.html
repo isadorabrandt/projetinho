@@ -330,6 +330,37 @@ body{background:var(--bg)}
 .totals .mid.pos{color:var(--good)} .totals .mid.neg{color:var(--bad)}
 @media (max-width:640px){.totals{grid-template-columns:1fr 1fr}.totals .tot:last-child{grid-column:1/-1}}
 .plan-card h3{font-size:16px;margin:0}
+.home-hero{display:grid;grid-template-columns:1.25fr 1fr;gap:8px 36px;padding:26px 28px;position:relative;overflow:hidden;background:linear-gradient(160deg,var(--surface) 55%,var(--accent-soft))}
+.home-hero::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:repeating-linear-gradient(90deg,var(--sky) 0 22px,transparent 22px 44px)}
+.home-hero > *{min-width:0}
+.hh-main{display:flex;flex-direction:column;gap:4px;min-width:0}
+.home-hero .lbl{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.huge{font:800 clamp(40px,5.4vw,64px)/1 var(--f-display);color:var(--accent);letter-spacing:-.025em;margin:4px 0 2px} .huge.neg{color:var(--bad)}
+.hh-spark{margin-top:10px} .hh-spark .spark{height:64px}
+.hh-flow{display:flex;flex-direction:column;gap:14px;justify-content:center;padding-left:28px;border-left:1.5px dashed var(--line)}
+.flow{display:flex;flex-direction:column;gap:6px}
+.flow-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.flow-top b{font:800 22px var(--f-display)}
+.flow-bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.flow-bar span{display:block;height:100%;border-radius:999px;background:var(--good)} .flow-bar.neg span{background:var(--bad)}
+.flow .chip{align-self:flex-start}
+.flow.result{flex-direction:row;justify-content:space-between;align-items:baseline;padding-top:10px;border-top:1.5px solid var(--line)}
+.flow.result b{font:800 24px var(--f-display)}
+.hh-quick{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:16px;margin-top:6px;border-top:1.5px dashed var(--line)}
+.hh-quick .qrow{display:flex;gap:8px;flex-wrap:wrap}
+.qchip{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:transform .12s,border-color .12s}
+.qchip:hover{border-color:var(--accent);transform:translateY(-1px)} .qchip.more{color:var(--accent)} .qchip svg{width:14px;height:14px}
+.home-tabs{display:flex;justify-content:center;position:sticky;top:8px;z-index:5}
+.home-tabs .seg{box-shadow:var(--shadow);border:1.5px solid var(--line);background:var(--surface-2)}
+.home-tabs .seg button{padding:9px 22px;font-size:14px}
+.setup-card .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.step{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:4px 12px;padding:14px;border:1.5px dashed var(--line);border-radius:14px}
+.step .btn{grid-column:2;justify-self:start;margin-top:6px}
+.step.ok{border-style:solid;background:var(--good-soft)} .step.ok b{text-decoration:line-through;opacity:.7}
+.step-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--f-display);background:var(--accent-soft);color:var(--accent);flex:none}
+.step.ok .step-n{background:var(--good);color:#fff} .step-n svg{width:16px;height:16px}
+.step .grow{flex:1;min-width:0}
+@media (max-width:760px){.home-hero{grid-template-columns:1fr;padding:22px 18px}.hh-flow{padding-left:0;border-left:0;padding-top:16px;border-top:1.5px dashed var(--line)}.hh-quick .qrow{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.qchip{white-space:nowrap;flex:none}.home-tabs{position:static}.home-tabs .seg{width:100%}.home-tabs .seg button{padding:8px 10px;font-size:13px}}
 .totals .tot-main{display:flex;flex-direction:row;gap:28px;align-items:flex-end;flex-wrap:wrap}
 .tot-num{display:flex;flex-direction:column;gap:2px}
 .spark-wrap{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}
@@ -358,11 +389,6 @@ body{background:var(--bg)}
 .dot.in{background:var(--good);opacity:.8} .dot.none{background:transparent}
 .cal-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px} .cal-legend > span{display:inline-flex;align-items:center;gap:6px}
 .cal-legend .ring{width:10px;height:10px;border-radius:3px;box-shadow:inset 0 0 0 2px var(--warn);display:inline-block}
-.recap-card{background:linear-gradient(135deg,var(--accent-soft),var(--surface) 70%)}
-.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.recap > div{display:flex;flex-direction:column;gap:2px}
-.recap .lbl{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.recap .v{font:800 20px var(--f-display);display:inline-flex;align-items:center;gap:6px}
 .mini-accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .mini-acc{background:var(--abg);color:var(--ink);border:0;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;cursor:pointer;min-width:0;position:relative;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.08);transition:transform .12s}
 .mini-acc::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:currentColor;opacity:.08}
@@ -1667,21 +1693,17 @@ function calendarCard(key){
     <div class="cal">${["D","S","T","Q","Q","S","S"].map(x=>`<span class="cal-h">${x}</span>`).join("")}${cells}</div>
     <div class="cal-legend tiny muted"><span><span class="dot"></span>gastos (mais forte = mais gasto)</span><span><span class="dot in"></span>entrada</span><span><span class="ring"></span>vencimento</span></div></section>`;
 }
-function recapCard(){
-  const cur = mk(todayStr());
-  if (UI.month !== cur || +todayStr().slice(8,10) > 15) return "";
-  const pk = addM(cur,-1);
-  if (!(MONTHS[pk]||[]).length || lsGet("mf-recap-"+pk)==="1") return "";
-  const entrou = incomeIn(pk), gastou = spentIn(pk), guardou = savedIn(pk), res = r2(entrou-gastou), top = spendByCat(pk)[0];
-  const nome = MESES[+pk.slice(5)-1];
-  return `<section class="card s12 recap-card"><div class="card-h"><div><h2>${nome[0].toUpperCase()+nome.slice(1)} fechado</h2><div class="sub">Resumo do mês que passou</div></div><div class="actions"><button class="btn sm" data-act="close-recap" data-k="${pk}">Fechar</button></div></div>
-    <div class="recap">
-      <div><span class="lbl">Entrou</span><span class="v money pos">${fmt(entrou)}</span></div>
-      <div><span class="lbl">Gastou</span><span class="v money neg">${fmt(gastou)}</span></div>
-      <div><span class="lbl">Guardou</span><span class="v money">${fmt(guardou)}</span></div>
-      <div><span class="lbl">Resultado</span><span class="v money ${res<0?"neg":"pos"}">${res>0?"+":""}${fmt(res)}</span></div>
-      <div><span class="lbl">Maior categoria</span><span class="v">${top?`<span class="swatch" style="background:${catColor(top.c)}"></span>${esc(top.c?.name||"Sem categoria")}`:"—"}</span>${top?`<span class="tiny muted money">${fmt(top.v)}</span>`:""}</div>
-    </div></section>`;
+function setupCard(){
+  const steps = [
+    {ok: CFG.accounts.length>0, t:"Cadastre suas contas", d:"Bradesco, Ailos, XP… com o saldo de hoje", act:'data-act="new-acc"', b:"Adicionar conta"},
+    {ok: salaryTx(mk(todayStr())).length>0 || allTx().some(t=>t.salary), t:"Registre o salário quando cair", d:"Assim o mês começa com o valor certo", act:'data-act="salary"', b:"Registrar salário"},
+    {ok: allTx().some(t=>t.type==="despesa"||t.type==="credito"), t:"Lance o primeiro gasto", d:"Depois disso os atalhos aparecem sozinhos", act:'data-act="new-tx"', b:"Lançar gasto"},
+    {ok: CFG.bills.length>0, t:"Cadastre as contas fixas", d:"Van, celular, aluguel… as que já pagou, marque como pagas", act:'data-act="new-bill"', b:"Conta fixa"}
+  ];
+  const done = steps.filter(x=>x.ok).length;
+  if (done===steps.length || lsGet("mf-setup-off")==="1") return "";
+  return `<section class="card s12 setup-card"><div class="card-h"><div><h2>Primeiros passos</h2><div class="sub">${done} de ${steps.length} feitos · o app fica mais útil a cada passo</div></div><div class="actions"><button class="btn sm ghost" data-act="setup-off">Esconder</button></div></div>
+    <div class="steps">${steps.map((x,i)=>`<div class="step ${x.ok?"ok":""}"><span class="step-n">${x.ok?ico("check"):i+1}</span><div class="grow"><b>${x.t}</b><div class="tiny muted">${x.d}</div></div>${x.ok?"":`<button class="btn sm primary" ${x.act}>${x.b}</button>`}</div>`).join("")}</div></section>`;
 }
 let COUNTED = false;
 function animateCounts(){
@@ -1708,16 +1730,25 @@ function vGeral(){
   const mes = MESES[+key.slice(5)-1];
   const saldoMes = r2(P.received - P.gastos);
   const series = balanceSeries(key), spark = sparkSVG(series), cmpChip = prevSpendCompare(key, P.gastos);
-  const sparkDelta = series.length>1 ? (()=>{ const dv = r2(series[series.length-1].v - series[0].v); return `<b class="money ${dv<0?"neg":"pos"}">${dv>0?"+":""}${fmt(dv)}</b> no mês`; })() : "";
-  const hero = `<section class="card s8 hero-card">
-    <div class="card-h"><div><h2>Seus números de ${mes}</h2><div class="sub">Valores reais, sem descontar planos ou previsões</div></div></div>
-    <div class="totals">
-      <div class="tot tot-main"><div class="tot-num"><span class="lbl">Tenho agora</span><span class="big money ${W.bruto<0?"neg":""}" data-count="${W.bruto}">${fmt(W.bruto)}</span><span class="tiny muted">soma de todas as contas</span></div>
-        ${spark?`<div class="spark-wrap">${spark}<div class="spark-cap tiny muted"><span>dia 1</span><span>${sparkDelta}</span><span>${key===mk(todayStr())?"hoje":"dia "+daysIn(key)}</span></div></div>`:""}</div>
-      <div class="tot"><span class="lbl">Entrou em ${mes}</span><span class="mid money pos" data-count="${P.received}">${fmt(P.received)}</span><span class="tiny muted">receitas lançadas</span></div>
-      <div class="tot"><span class="lbl">Gastei em ${mes}</span><span class="mid money neg" data-count="${P.gastos}">${fmt(P.gastos)}</span>${cmpChip||`<span class="tiny muted">despesas e compras no cartão</span>`}</div>
-      <div class="tot"><span class="lbl">Resultado do mês</span><span class="mid money ${saldoMes<0?"neg":"pos"}" data-count="${saldoMes}" data-pre="${saldoMes>0?"+":""}">${saldoMes>0?"+":""}${fmt(saldoMes)}</span><span class="tiny muted">entrou − gastei</span></div>
+  const sparkDelta = series.length>1 ? (()=>{ const dv = r2(series[series.length-1].v - series[0].v); return `<b class="money ${dv<0?"neg":"pos"}">${dv>0?"+":""}${fmt(dv)}</b>`; })() : "";
+  const picks = quickPicks(5);
+  const flat = series.length<2 || series.every(p=>p.v===series[0].v);
+  const maxFlow = Math.max(P.received, P.gastos, 1);
+  const flowRow = (lbl, v, cls, extra="") => `<div class="flow"><div class="flow-top"><span class="lbl">${lbl}</span><b class="money ${cls}" data-count="${v}">${fmt(v)}</b></div><div class="flow-bar ${cls}"><span style="width:${Math.max(v>0?2:0, v/maxFlow*100).toFixed(1)}%"></span></div>${extra}</div>`;
+  const hero = `<section class="card s12 home-hero">
+    <div class="hh-main">
+      <span class="lbl">Tenho agora</span>
+      <span class="huge money ${W.bruto<0?"neg":""}" data-count="${W.bruto}">${fmt(W.bruto)}</span>
+      <span class="tiny muted">em ${CFG.accounts.length} ${CFG.accounts.length===1?"conta":"contas"}${!flat?` · ${sparkDelta} desde o dia 1`:""}</span>
+      ${!flat?`<div class="hh-spark">${spark}</div>`:""}
     </div>
+    <div class="hh-flow">
+      <div class="hh-flow-h"><span class="eyebrow">${mes[0].toUpperCase()+mes.slice(1)} até agora</span></div>
+      ${flowRow("Entrou", P.received, "pos")}
+      ${flowRow("Gastei", P.gastos, "neg", cmpChip)}
+      <div class="flow result"><span class="lbl">Resultado</span><b class="money ${saldoMes<0?"neg":"pos"}" data-count="${saldoMes}" data-pre="${saldoMes>0?"+":""}">${saldoMes>0?"+":""}${fmt(saldoMes)}</b></div>
+    </div>
+    ${picks.length?`<div class="hh-quick"><span class="eyebrow">Lançar de novo</span><div class="qrow">${picks.map((q,i)=>`<button class="qchip" data-act="quick-home" data-i="${i}"><span class="swatch" style="background:${catColor(q.cat)}"></span>${esc(q.t.desc||q.cat.name)} <span class="muted money">${fmt(q.t.amount)}</span></button>`).join("")}<button class="qchip more" data-act="new-tx">${ico("plus")}Outro</button></div></div>`:""}
   </section>`;
 
   const planCard = `<section class="card s12 plan-card">
@@ -1737,7 +1768,7 @@ function vGeral(){
   </section>`;
 
   const sal = salaryTx(key), metaOk = P.saved >= P.meta - 0.004;
-  const salCard = `<section class="card s4">
+  const salCard = `<section class="card s4 sal-card">
     <div class="card-h"><div><h2>Salário de ${MESES[+key.slice(5)-1]}</h2><div class="sub">Separar assim que cair na conta</div></div></div>
     ${sal.length ? `<div class="row"><span class="chip good">${ico("check").replace('<svg','<svg width="12" height="12"')}Recebido</span><span class="tiny muted">${dBR(sal[0].date)} · ${esc(accById(sal[0].accountId)?.name||"")}</span></div>
       <div class="mid money">${fmt(sum(sal,t=>t.amount))}</div>`
@@ -1759,10 +1790,6 @@ function vGeral(){
     <div><span class="eyebrow">Fatura em aberto</span><span class="v money ${W.divida>0?"neg":""}">${fmt(W.divida)}</span><span class="tiny muted">soma dos cartões</span></div>
     <div><span class="eyebrow">Patrimônio líquido</span><span class="v money">${fmt(W.liquido)}</span><span class="tiny muted">tudo menos dívidas</span></div>
   </section>`;
-
-  // atalhos de lançamento
-  const picks = quickPicks(5);
-  const quickCard = picks.length ? `<section class="s12 quickbar"><span class="eyebrow">Lançar de novo</span><div class="qrow">${picks.map((q,i)=>`<button class="qchip" data-act="quick-home" data-i="${i}"><span class="swatch" style="background:${catColor(q.cat)}"></span>${esc(q.t.desc||q.cat.name)} <span class="muted money">${fmt(q.t.amount)}</span></button>`).join("")}<button class="qchip more" data-act="new-tx">${ico("plus")}Outro</button></div></section>` : "";
 
   // para onde foi o dinheiro
   const byCat = spendByCat(key), totCat = sum(byCat, g=>g.v);
@@ -1790,7 +1817,7 @@ function vGeral(){
   const sp = spendItems(key);
   const cats = CFG.categories.filter(c=>c.kind==="despesa").map(c => ({c, plan:budgetOf(c,key), real:sum(sp.filter(x=>x.catId===c.id),x=>x.amount)})).filter(x=>x.plan>0||x.real>0);
   const budRows = cats.map(({c,plan,real}) => { const r = plan>0?real/plan:(real>0?2:0); return `<div class="stack" style="gap:5px"><div class="row tiny"><span class="swatch" style="background:${catColor(c)}"></span><span class="grow ellip" style="font-weight:600;font-size:13px">${esc(c.name)}</span><span class="money ${r>1?"neg":""}">${fmt(real)} <span class="muted">/ ${fmt(plan)}</span></span></div><div class="meter cat ${r>1?"over":""}" style="--cc:${catColor(c)}"><span style="width:${Math.min(100,r*100)}%"></span></div></div>`; }).join("");
-  const budCard = `<section class="card s7"><div class="card-h"><div><h2>Orçamento do mês</h2><div class="sub">Planejado × realizado</div></div><div class="actions"><button class="btn sm ghost" data-act="nav" data-v="orcamento">Detalhes</button></div></div>${budRows||`<div class="empty">Defina limites por categoria em Orçamento.</div>`}</section>`;
+  const budCard = `<section class="card s5"><div class="card-h"><div><h2>Orçamento do mês</h2><div class="sub">Planejado × realizado</div></div><div class="actions"><button class="btn sm ghost" data-act="nav" data-v="orcamento">Detalhes</button></div></div>${budRows||`<div class="empty">Defina limites por categoria em Orçamento.</div>`}</section>`;
 
   // vencimentos
   const due = [];
@@ -1799,7 +1826,7 @@ function vGeral(){
   planDue(key).forEach(x => due.push({date:x.date, name:`${x.p.name} · ${x.k}/${x.p.n}`, amount:x.amount, paid:x.paid, act:`data-act="pay-plan" data-id="${x.p.id}"`, ent:accById(x.p.accountId)}));
   due.sort((a,b)=>a.date<b.date?-1:1);
   const dueRows = due.map(d => `<div class="li">${logoHTML(d.ent||{bank:"outro",name:d.name},30)}<div class="grow"><div class="ellip" style="font-weight:600">${esc(d.name)}</div><div class="tiny muted">vence ${dBR(d.date)}</div></div><div class="amt">${fmt(d.amount)}</div>${d.paid?`<span class="chip good">Pago</span>`:`<button class="btn sm" ${d.act}>Pagar</button>${d.out?`<button class="btn sm ghost" data-act="bill-paid-out" data-id="${d.out}" title="Marcar como paga sem criar lançamento">Já paguei</button>`:""}`}</div>`).join("");
-  const dueCard = `<section class="card s5"><div class="card-h"><div><h2>Vencimentos de ${MESES[+key.slice(5)-1]}</h2><div class="sub">${due.filter(d=>d.paid).length} de ${due.length} pagos</div></div><div class="actions"><button class="btn sm ghost" data-act="nav" data-v="fixas">Contas fixas</button></div></div>${dueRows?`<div class="list">${dueRows}</div>`:`<div class="empty">Nada para pagar neste mês.</div>`}</section>`;
+  const dueCard = `<section class="card s8"><div class="card-h"><div><h2>Vencimentos de ${MESES[+key.slice(5)-1]}</h2><div class="sub">${due.filter(d=>d.paid).length} de ${due.length} pagos</div></div><div class="actions"><button class="btn sm ghost" data-act="nav" data-v="fixas">Contas fixas</button></div></div>${dueRows?`<div class="list">${dueRows}</div>`:`<div class="empty">Nada para pagar neste mês.</div>`}</section>`;
 
   // metas + patrimônio
   const g = CFG.goals[0];
@@ -1818,7 +1845,12 @@ function vGeral(){
   const prevK = addM(mk(todayStr()),-1);
   const retroCard = (+todayStr().slice(8,10) <= 10 && CFG.retroSeen !== prevK && (txIn(prevK).length || spentIn(prevK)>0)) ? `<section class="card s12 retro-card"><div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:200px"><h2>Sua retrospectiva de ${MESES[+prevK.slice(5)-1]} está pronta</h2><div class="tiny muted">Quanto entrou, quanto guardou, onde mais gastou e a comparação com o mês anterior.</div></div><button class="btn primary" data-act="retro" data-k="${prevK}">Ver retrospectiva</button><button class="btn ghost sm" data-act="retro-skip" data-k="${prevK}">Agora não</button></div></section>` : "";
   const rem = key===mk(todayStr()) ? remindersCard() : "";
-  return `${tripBanner()}<div class="grid">${retroCard}${rem}${recapCard()}${hero}${salCard}${alertCard}${quickCard}${strip}${planCard}${whereCard}${topCard}${calendarCard(key)}${dueCard}${accCard}${cardCard}${budCard}${goalCard}${patCard}${forecastCard()}</div>`;
+  const tab = ["resumo","mes","patrimonio"].includes(UI.homeTab) ? UI.homeTab : (lsGet("mf-home-tab")||"resumo");
+  const tabs = `<div class="s12 home-tabs"><div class="seg" role="tablist" aria-label="Seções da visão geral">${[["resumo","Resumo"],["mes","Mês em detalhe"],["patrimonio","Patrimônio"]].map(([k,l])=>`<button type="button" role="tab" data-act="home-tab" data-t="${k}" aria-pressed="${tab===k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div></div>`;
+  const body = tab==="mes" ? `${calendarCard(key)}${budCard}${alertCard}${forecastCard()}`
+    : tab==="patrimonio" ? `${strip}${accCard}${cardCard}${goalCard}${patCard}`
+    : `${salCard}${dueCard}${planCard}${whereCard}${topCard}`;
+  return `${tripBanner()}<div class="grid">${retroCard}${rem}${setupCard()}${hero}${tabs}${body}</div>`;
 }
 function wealthHistory(n){
   const end = UI.month > mk(todayStr()) ? mk(todayStr()) : UI.month, out=[];
@@ -3485,7 +3517,8 @@ document.addEventListener("click", e => {
     case "cat-detail": catDetailModal(id||"", UI.month); break;
     case "day": dayDetailModal(el.dataset.date); break;
     case "new-tx-on": { closeModal(); txModal(null); const f = document.getElementById("mform"); if (f?.date) f.date.value = el.dataset.date; break; }
-    case "close-recap": lsSet("mf-recap-"+el.dataset.k, "1"); render(); break;
+    case "home-tab": UI.homeTab = el.dataset.t; lsSet("mf-home-tab", el.dataset.t); render(); break;
+    case "setup-off": lsSet("mf-setup-off","1"); render(); break;
     case "bill-paid-out": { const b = CFG.bills.find(x=>x.id===id); if (b){ setBillPaidOutside(b, UI.month, true); saveCfg(); toast(`${b.name} marcada como paga, sem novo lançamento`); render(); } break; }
     case "bill-unpaid-out": { const b = CFG.bills.find(x=>x.id===id); if (b){ setBillPaidOutside(b, UI.month, false); saveCfg(); toast(`${b.name} voltou para pendente`); render(); } break; }
     case "salary": salaryModal(); break;
