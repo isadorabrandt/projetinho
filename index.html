@@ -343,6 +343,13 @@ body{background:var(--bg)}
 .bt-ic:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .acc-grid:has(.band-tile){grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
 .acc-grid .add-tile{min-height:140px}
+.band-tile,.band-tile .band,.band-tile .band .logo{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s,width .22s}
+@media (hover:hover) and (pointer:fine){
+  .band-tile:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:0 18px 34px -18px rgba(122,30,44,.45)}
+  .band-tile:hover .band{width:76px}
+  .band-tile:hover .band .logo{transform:scale(1.08) rotate(-3deg)}
+}
+@media (prefers-reduced-motion:reduce){.band-tile,.band-tile .band,.band-tile .band .logo{transition:none}}
 .loans{display:flex;flex-direction:column;gap:10px}
 .loan{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .loan-top{display:flex;align-items:center;gap:12px}
@@ -2043,7 +2050,7 @@ function vContas(){
     const bg = a.color || defaultColor(a);
     const net = r2(mIn - mOut);
     const kf = v => v>=1000 ? (v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil" : Math.round(v).toLocaleString("pt-BR");
-    const mov = mIn===0 && mOut===0 ? "sem movimento no mês" : [mIn>0?`<span class="pos">+${kf(mIn)}</span>`:"", mOut>0?`<span class="neg">−${kf(mOut)}</span>`:""].filter(Boolean).join(" · ")+" no mês";
+    const mov = mIn===0 && mOut===0 ? "sem movimento" : [mIn>0?`<span class="pos">+${kf(mIn)}</span>`:"", mOut>0?`<span class="neg">−${kf(mOut)}</span>`:""].filter(Boolean).join(" · ")+" no mês";
     const L = loans().filter(l=>l.accountId===a.id&&l.active!==false), ld = sum(L, l=>planStats(l).leftAmt);
     return `<article class="acc-tile band-tile">
       <div class="band" style="background:${esc(bg)}">${logoHTML(a,38)}</div>
