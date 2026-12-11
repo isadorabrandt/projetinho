@@ -330,6 +330,33 @@ body{background:var(--bg)}
 .totals .mid.pos{color:var(--good)} .totals .mid.neg{color:var(--bad)}
 @media (max-width:640px){.totals{grid-template-columns:1fr 1fr}.totals .tot:last-child{grid-column:1/-1}}
 .plan-card h3{font-size:16px;margin:0}
+.loans{display:flex;flex-direction:column;gap:10px}
+.loan{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.loan-top{display:flex;align-items:center;gap:12px}
+.loan-left{text-align:right;display:flex;flex-direction:column;margin-left:auto;flex:none} .loan-left b{font:800 18px var(--f-display);color:var(--bad)}
+.loan-bar{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden} .loan-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--olive),var(--good))}
+.loan-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.field input.dp-in,.dp-in{cursor:pointer;caret-color:transparent;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237A1E2C' stroke-width='2' stroke-linecap='round'><rect x='3' y='5' width='18' height='16' rx='3'/><path d='M3 10h18M8 3v4M16 3v4'/></svg>");background-repeat:no-repeat !important;background-position:right 12px center !important;padding-right:40px}
+.dp-in::-webkit-calendar-picker-indicator{display:none}
+.dp{position:fixed;z-index:200;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 40px -12px rgba(58,29,32,.35);padding:14px 14px 12px;animation:dpIn .14s ease-out}
+.dp.pop{width:300px;border-radius:18px}
+.dp.sheet{left:0;right:0;bottom:0;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.dp.sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-6px auto 12px}
+@keyframes dpIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.dp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dp-head b{font:800 20px var(--f-month);color:var(--accent);text-transform:capitalize} .dp-head b span{color:var(--muted);font-weight:700}
+.dp-nav{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 18px/1 var(--f-body);cursor:pointer}
+.dp-nav:hover{border-color:var(--accent);color:var(--accent)}
+.dp-quick{display:flex;gap:6px;margin-bottom:10px}
+.dp-quick button{flex:1;border:0;border-radius:999px;background:var(--surface-2);padding:7px 0;font:700 12px var(--f-display);color:var(--fg);cursor:pointer}
+.dp-quick button:hover{background:var(--accent-soft);color:var(--accent)}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;justify-items:center}
+.dp-h{font:700 10.5px var(--f-display);letter-spacing:.08em;color:var(--muted);padding:4px 0}
+.dp-d{width:36px;height:36px;border-radius:50%;border:0;background:none;font:600 13.5px var(--f-display);color:var(--fg);cursor:pointer}
+.dp-d:hover{background:var(--surface-2)}
+.dp-d.today{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent);font-weight:800}
+.dp-d.sel{background:var(--accent);color:var(--accent-ink);box-shadow:none;font-weight:800}
+.dp.sheet .dp-d{width:42px;height:42px;font-size:15px}
 .pbar-wrap{position:relative;margin:4px 0 26px}
 .plan-card .pbar{height:12px}
 .pace-mk{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--fg);border-radius:2px;transform:translateX(-1px)}
@@ -1402,8 +1429,8 @@ function wealthAt(date){
     g[accGroup(a)==="comprometido" ? "comprometido" : accGroup(a)] += (accGroup(a)==="comprometido" ? 0 : bal - com);
   }
   for (const k in g) g[k] = r2(g[k]);
-  const bruto = r2(g.disponivel+g.reserva+g.investido+g.comprometido), divida = cardDebtAt(date);
-  return {...g, bruto, divida, liquido:r2(bruto-divida), livreUso:r2(g.disponivel)};
+  const bruto = r2(g.disponivel+g.reserva+g.investido+g.comprometido), divida = cardDebtAt(date), emprestimos = loanDebtAt(date);
+  return {...g, bruto, divida, emprestimos, liquido:r2(bruto-divida-emprestimos), livreUso:r2(g.disponivel)};
 }
 function goalProgress(g){
   let v = +g.manual||0;
@@ -1852,6 +1879,7 @@ function vGeral(){
     <div><span class="eyebrow">Investido</span><span class="v money">${fmt(W.investido)}</span><span class="tiny muted">livre de garantias</span></div>
     <div><span class="eyebrow">Comprometido</span><span class="v money">${fmt(W.comprometido)}</span><span class="tiny muted">garantia de limite, não disponível</span></div>
     <div><span class="eyebrow">Fatura em aberto</span><span class="v money ${W.divida>0?"neg":""}">${fmt(W.divida)}</span><span class="tiny muted">soma dos cartões</span></div>
+    ${W.emprestimos>0?`<div><span class="eyebrow">Empréstimos</span><span class="v money neg">${fmt(W.emprestimos)}</span><span class="tiny muted">quanto falta pagar</span></div>`:""}
     <div><span class="eyebrow">Patrimônio líquido</span><span class="v money">${fmt(W.liquido)}</span><span class="tiny muted">tudo menos dívidas</span></div>
   </section>`;
 
@@ -1867,7 +1895,7 @@ function vGeral(){
     ${top3.length?`<div class="list top3">${top3.map((x,i)=>{ const c = catById(x.catId); return `<div class="li click" data-act="edit-tx" data-id="${x.t.id}"><span class="rank">${i+1}</span><div class="grow"><div class="ellip" style="font-weight:600">${esc(x.t.desc||c?.name||"Sem descrição")}</div><div class="tiny muted ellip"><span class="swatch" style="background:${catColor(c)};width:7px;height:7px"></span> ${esc(c?.name||"Sem categoria")} · ${dBR(x.t.date)}${x.p?" · parcela":""}</div></div><div class="amt">${fmt(x.amount)}</div></div>`; }).join("")}</div>`:`<div class="empty">Nada gasto ainda neste mês.</div>`}</section>`;
 
   // contas (mini cartões com a cor do banco)
-  const accRows = CFG.accounts.map(a => { const b = balance(a), c = committedOf(a,b), bg = a.color || defaultColor(a), ink = inkOf(bg); return `<button class="mini-acc" data-act="edit-acc" data-id="${a.id}" style="--abg:${esc(bg)};--ink:${esc(ink)}"><span class="row" style="gap:8px">${logoHTML(a,26)}<span class="ellip mini-name">${esc(a.name)}</span></span><span class="mini-bal money">${fmt(b)}</span><span class="mini-sub ellip">${c>0?`${fmt(c)} comprometido`:esc(ACC_TYPES[a.type]||"")}</span></button>`; }).join("");
+  const accRows = CFG.accounts.map(a => { const b = balance(a), c = committedOf(a,b), bg = a.color || defaultColor(a), ink = inkOf(bg); return `<button class="mini-acc" data-act="edit-acc" data-id="${a.id}" style="--abg:${esc(bg)};--ink:${esc(ink)}"><span class="row" style="gap:8px">${logoHTML(a,26)}<span class="ellip mini-name">${esc(a.name)}</span></span><span class="mini-bal money">${fmt(b)}</span><span class="mini-sub ellip">${(()=>{ const ld = sum(loans().filter(l=>l.accountId===a.id&&l.active!==false), l=>planStats(l).leftAmt); return ld>0 ? `deve ${fmt(ld)} em empréstimo` : c>0 ? `${fmt(c)} comprometido` : esc(ACC_TYPES[a.type]||""); })()}</span></button>`; }).join("");
   const accCard = `<section class="card s6"><div class="card-h"><div><h2>Onde está seu dinheiro</h2><div class="sub">${CFG.accounts.length} ${CFG.accounts.length===1?"conta":"contas"}</div></div><div class="actions"><button class="btn sm ghost" data-act="nav" data-v="contas">Ver contas</button></div></div>
     ${accRows?`<div class="mini-accs">${accRows}</div>`:`<div class="empty">Nenhuma conta cadastrada.<button class="btn primary sm" data-act="new-acc">Adicionar conta</button></div>`}</section>`;
 
@@ -1909,7 +1937,7 @@ function vGeral(){
   const prevK = addM(mk(todayStr()),-1);
   const retroCard = (+todayStr().slice(8,10) <= 10 && CFG.retroSeen !== prevK && (txIn(prevK).length || spentIn(prevK)>0)) ? `<section class="card s12 retro-card"><div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:200px"><h2>Sua retrospectiva de ${MESES[+prevK.slice(5)-1]} está pronta</h2><div class="tiny muted">Quanto entrou, quanto guardou, onde mais gastou e a comparação com o mês anterior.</div></div><button class="btn primary" data-act="retro" data-k="${prevK}">Ver retrospectiva</button><button class="btn ghost sm" data-act="retro-skip" data-k="${prevK}">Agora não</button></div></section>` : "";
   const rem = key===mk(todayStr()) ? remindersCard() : "";
-  return `${tripBanner()}<div class="grid">${retroCard}${rem}${setupCard()}${hero}${salCard}${dueCard}${planCard}${whereCard}${topCard}${calendarCard(key)}${budCard.replace('class="card s5"','class="card s12"')}${alertCard}${strip}${accCard}${cardCard}${goalCard}${patCard}${forecastCard()}</div>`;
+  return `${tripBanner()}<div class="grid">${retroCard}${rem}${setupCard()}${hero}${salCard}${dueCard}${planCard}${whereCard}${topCard}${calendarCard(key)}${budCard.replace('class="card s5"','class="card s12"')}${alertCard}${strip}${accCard}${cardCard}${loans().length?loansCard():""}${goalCard}${patCard}${forecastCard()}</div>`;
 }
 function wealthHistory(n){
   const end = UI.month > mk(todayStr()) ? mk(todayStr()) : UI.month, out=[];
@@ -2003,6 +2031,7 @@ function vContas(){
       <div class="row">${logoHTML(a,42)}<div class="grow"><div class="ellip" style="font-weight:700">${esc(a.name)}</div><div class="tiny muted ellip">${esc(bankName(a))}</div></div><span class="chip" style="color:${GROUPS[grp].color}">${GROUPS[grp].label}</span></div>
       <div><div class="eyebrow">${ACC_TYPES[a.type]}</div><div class="bal money">${fmt(b)}</div>
         ${c>0?`<div class="tiny" style="color:var(--warn)">${fmt(c)} comprometido · ${fmt(b-c)} livre</div>`:`<div class="tiny muted">Entrou ${fmt(mIn)} · saiu ${fmt(mOut)} neste mês</div>`}
+        ${(()=>{ const L = loans().filter(l=>l.accountId===a.id&&l.active!==false), ld = sum(L, l=>planStats(l).leftAmt); return ld>0 ? `<div class="tiny" style="color:var(--bad)">${L.length===1?"Empréstimo":L.length+" empréstimos"}: falta ${fmt(ld)}</div>` : ""; })()}
         ${a.note?`<div class="tiny muted">${esc(a.note)}</div>`:""}</div>
       <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn sm" data-act="edit-acc" data-id="${a.id}">${ico("edit")}Editar</button><button class="btn sm" data-act="adjust" data-id="${a.id}">Ajustar saldo</button><button class="btn sm" data-act="transfer" data-from="${a.id}">${ico("swap")}Transferir</button></div>
     </article>`; }).join("");
@@ -2014,8 +2043,10 @@ function vContas(){
       <div><span class="eyebrow">Investido</span><span class="v money">${fmt(W.investido)}</span></div>
       <div><span class="eyebrow">Comprometido</span><span class="v money">${fmt(W.comprometido)}</span></div>
       <div><span class="eyebrow">Total em contas</span><span class="v money">${fmt(W.bruto)}</span></div>
+      ${W.emprestimos>0?`<div><span class="eyebrow">Empréstimos</span><span class="v money neg">${fmt(W.emprestimos)}</span></div>`:""}
     </section>
     <div class="s12 acc-grid">${tiles}<button class="acc-tile add-tile" data-act="new-acc">${ico("plus")} Adicionar conta</button></div>
+    ${loansCard()}
     ${Object.keys(byBank).length?`<section class="card s12"><div class="card-h"><h2>Por instituição</h2></div><div class="list">${Object.entries(byBank).sort((a,b)=>b[1].v-a[1].v).map(([n,o])=>`<div class="li">${logoHTML(o.ent,30)}<span class="grow">${esc(n)}</span><div class="amt">${fmt(o.v)}</div><span class="tiny muted" style="width:3.5em;text-align:right">${W.bruto>0?Math.round(o.v/W.bruto*100):0}%</span></div>`).join("")}</div></section>`:""}
   </div>`;
 }
@@ -2160,6 +2191,81 @@ function vFixas(){
   </div>`;
 }
 
+
+/* ============ Empréstimos e financiamentos (parcelamentos com kind:"emprestimo") ============ */
+const LOAN_TYPES = {pessoal:"Empréstimo pessoal", consignado:"Consignado", veiculo:"Financiamento de veículo", imovel:"Financiamento imobiliário", estudantil:"Crédito estudantil", cheque:"Cheque especial / rotativo", outro:"Outro"};
+const loans = () => (CFG.plans||[]).filter(p => p.kind==="emprestimo");
+function loanDueDate(p,k){ return dateIn(addM(p.start,k-1), p.day); }
+// Quanto ainda se deve numa data: parcelas não pagas até aquela data (as que venceram e foram pagas saem da conta)
+function loanLeftAt(p, date){
+  if (p.active===false) return 0;
+  let left = 0; for (let k=1;k<=p.n;k++){ const paid = loanDueDate(p,k) <= date ? planPaidIdx(p,k) : (k <= (+p.paidBefore||0)); if (!paid) left++; }
+  return r2(left * (+p.amount||0));
+}
+function loanDebtAt(date){ return r2(sum(loans(), p => p.start <= mk(date) || (+p.paidBefore||0) ? loanLeftAt(p,date) : 0)); }
+function loanNext(p){
+  for (let k=1;k<=p.n;k++) if (!planPaidIdx(p,k)) return {k, date:loanDueDate(p,k)};
+  return null;
+}
+function loanModal(p){
+  const isNew = !p, cur = mk(todayStr());
+  if (!CFG.accounts.length){ openModal({title:"Cadastre uma conta primeiro", body:`<p style="margin:0">O empréstimo fica atrelado à conta do banco. Cadastre a conta antes.</p>`, extraFoot:`<button type="button" class="btn primary" data-act="new-acc">Adicionar conta</button>`}); return; }
+  p = p ? clone(p) : {kind:"emprestimo", loanType:"pessoal", name:"", principal:0, amount:0, n:12, start:cur, day:10, accountId:CFG.accounts[0]?.id||"", catId:"", method:"debito", active:true, paidBefore:0};
+  const kNow = Math.max(1, Math.min(p.n, monthsBetween(p.start, cur)+1));
+  const catOpts = `<option value="">Sem categoria</option>` + CFG.categories.filter(c=>c.kind==="despesa").map(c=>`<option value="${c.id}" ${c.id===p.catId?"selected":""}>${esc(c.name)}</option>`).join("");
+  openModal({title:isNew?"Novo empréstimo ou financiamento":"Editar empréstimo", body:`
+    <div class="frow"><div class="field"><label for="m-ltype">Tipo</label><select id="m-ltype" name="loanType">${Object.entries(LOAN_TYPES).map(([k,l])=>`<option value="${k}" ${p.loanType===k?"selected":""}>${l}</option>`).join("")}</select></div>
+    ${accSelect("accountId", p.accountId, "Banco (conta atrelada)")}</div>
+    <div class="field"><label for="m-lname">Nome <span class="muted">(opcional)</span></label><input id="m-lname" name="name" value="${esc(p.name)}" placeholder="Ex.: Empréstimo do notebook"></div>
+    <div class="frow"><div class="field"><label for="m-lprin">Valor que pegou <span class="muted">(opcional)</span></label><input id="m-lprin" name="principal" inputmode="decimal" value="${p.principal?fmtIn(p.principal):""}" placeholder="0,00" data-live="1"></div>
+    <div class="field"><label for="m-lamt">Valor da parcela</label><input id="m-lamt" name="amount" inputmode="decimal" value="${p.amount?fmtIn(p.amount):""}" placeholder="0,00" data-live="1"></div></div>
+    <div class="frow"><div class="field"><label for="m-ln">Total de parcelas</label><input id="m-ln" name="n" type="number" min="1" max="420" value="${p.n}" data-live="1"></div>
+    <div class="field"><label for="m-lk">Qual parcela vence em ${MESES[+cur.slice(5)-1]}?</label><input id="m-lk" name="k" type="number" min="1" max="420" value="${kNow}" data-live="1"><span class="hint">As anteriores contam como pagas.</span></div>
+    <div class="field"><label for="m-lday">Dia do vencimento</label><input id="m-lday" name="day" type="number" min="1" max="31" value="${p.day}"></div></div>
+    <div class="field"><label for="m-lcat">Categoria das parcelas</label><select id="m-lcat" name="catId">${catOpts}</select></div>
+    <div id="loan-preview" class="banner info" style="margin:0"></div>
+    <label class="check"><input type="checkbox" name="active" ${p.active!==false?"checked":""}>Ativo</label>`,
+    del: isNew ? null : () => { CFG.plans = CFG.plans.filter(x=>x.id!==p.id); saveCfg(); toast("Empréstimo excluído"); },
+    onSubmit: () => { const v = fd(), amount = parseMoney(v.amount), principal = parseMoney(v.principal)||0, n = Math.round(+v.n||0), k = Math.round(+v.k||1);
+      if (!(amount>0)) return mErr("Informe o valor da parcela.");
+      if (!(n>=1)) return mErr("Informe o total de parcelas.");
+      if (!(k>=1 && k<=n)) return mErr(`A parcela deste mês precisa estar entre 1 e ${n}.`);
+      const start = addM(cur, -(k-1));
+      const name = v.name.trim() || `${LOAN_TYPES[v.loanType]} · ${accById(v.accountId)?.name||""}`;
+      const np = {...p, id:p.id||uid(), kind:"emprestimo", loanType:v.loanType, name, principal, method:"debito", amount, n, start, paidBefore: isNew || start!==p.start ? k-1 : (+p.paidBefore||0), day:Math.max(1,Math.min(31,+v.day||1)), accountId:v.accountId, catId:v.catId, active:!!v.active};
+      CFG.plans ||= []; const i = CFG.plans.findIndex(x=>x.id===np.id); if (i>=0) CFG.plans[i]=np; else CFG.plans.push(np);
+      saveCfg(); closeModal(); toast("Empréstimo salvo"); render(); }});
+  refreshLoanPreview();
+}
+function refreshLoanPreview(){
+  const f = document.getElementById("mform"), box = document.getElementById("loan-preview"); if (!f || !box) return;
+  const amt = parseMoney(f.amount.value), prin = parseMoney(f.principal.value)||0, n = Math.round(+f.n.value||0), k = Math.round(+f.k.value||1);
+  if (!(amt>0) || !(n>=1) || !(k>=1 && k<=n)){ box.innerHTML = `<span>Preencha a parcela, o total e qual parcela vence neste mês.</span>`; return; }
+  const total = amt*n, falta = amt*(n-k+1), end = addM(mk(todayStr()), n-k);
+  const juros = prin>0 ? total - prin : 0;
+  box.innerHTML = `<span>${n}x de ${fmt(amt)} = <b>${fmt(total)}</b>${prin>0?` · juros no total: <b>${fmt(juros)}</b> (${Math.round(juros/prin*100)}% a mais)`:""} · ainda falta ${fmt(falta)} · última em ${mShort(end)}</span>`;
+}
+function loanRow(p){
+  const st = planStats(p), a = accById(p.accountId), nx = loanNext(p), td = todayStr(), cur = mk(td);
+  const pct = p.n ? st.paid/p.n : 0, kNow = planIdx(p, cur);
+  const dueNow = kNow && !planPaidIdx(p,kNow);
+  const status = p.active===false ? `<span class="chip">Pausado</span>` : !nx ? `<span class="chip good">Quitado</span>`
+    : dueNow ? (loanDueDate(p,kNow) < td ? `<span class="chip bad">${kNow}/${p.n} atrasada</span>` : `<span class="chip">${kNow}/${p.n} vence ${dBR(loanDueDate(p,kNow))}</span>`)
+    : `<span class="chip good">${kNow||st.paid}/${p.n} paga</span>`;
+  return `<div class="loan">
+    <div class="loan-top">${logoHTML(a||{bank:"outro",name:p.name},36)}<div class="grow" style="min-width:0"><div class="ellip" style="font-weight:700">${esc(p.name)}</div><div class="tiny muted ellip">${normTxt(p.name).startsWith(normTxt(LOAN_TYPES[p.loanType]||""))?"":(LOAN_TYPES[p.loanType]||"Empréstimo")+" · "}${esc(a?.name||"sem conta")} · ${fmt(p.amount)}/mês</div></div>
+      <div class="loan-left"><span class="tiny muted">falta</span><b class="money">${fmt(st.leftAmt)}</b></div></div>
+    <div class="loan-bar"><span style="width:${(pct*100).toFixed(1)}%"></span></div>
+    <div class="loan-foot"><span class="tiny muted">${st.paid} de ${p.n} parcelas pagas${p.principal>0?` · pegou ${fmt(p.principal)}`:""}${nx?` · termina em ${mShort(st.end)}`:""}</span>
+      <span class="row" style="gap:6px">${status}${dueNow && p.active!==false?`<button class="btn sm primary" data-act="pay-plan" data-id="${p.id}">Pagar</button>`:""}<button class="btn sm ghost" data-act="edit-loan" data-id="${p.id}">Editar</button></span></div>
+  </div>`;
+}
+function loansCard(span="s12"){
+  const L = loans().filter(p=>p.active!==false), total = sum(L, p=>planStats(p).leftAmt), month = sum(L, p=>planIdx(p,mk(todayStr()))?p.amount:0);
+  return `<section class="card ${span} loans-card"><div class="card-h"><div><h2>Empréstimos e financiamentos</h2><div class="sub">${L.length?`Falta pagar ${fmt(total)} · ${fmt(month)} por mês`:"Cadastre empréstimos atrelados às suas contas"}</div></div><div class="actions"><button class="btn sm" data-act="new-loan">${ico("plus")}Adicionar</button></div></div>
+    ${loans().length?`<div class="loans">${loans().map(loanRow).join("")}</div>`:`<div class="empty">Nenhum empréstimo cadastrado. As parcelas entram sozinhas nos vencimentos e o que falta pagar conta como dívida no patrimônio.</div>`}</section>`;
+}
+
 /* ============ Parcelamentos fora do cartão (Pix, boleto, débito) ============ */
 const monthsBetween = (a,b) => (+b.slice(0,4)-+a.slice(0,4))*12 + (+b.slice(5,7)-+a.slice(5,7));
 const planById = id => (CFG.plans||[]).find(p=>p.id===id);
@@ -2227,7 +2333,7 @@ function payPlan(p, key){
   MODAL.onSubmit = () => { const before = new Set(allTx().map(t=>t.id)); orig(); const n = allTx().find(t=>!before.has(t.id)); if (n){ n.planId = p.id; if (p.tripId){ n.tripId = p.tripId; n.tripKind ||= guessTripKind(p.name); } saveMonth(mk(n.date)); render(); } };
 }
 function plansSection(key){
-  const list = (CFG.plans||[]).slice().sort((a,b)=>(a.active===false)-(b.active===false) || a.day-b.day);
+  const list = (CFG.plans||[]).filter(p=>p.kind!=="emprestimo").slice().sort((a,b)=>(a.active===false)-(b.active===false) || a.day-b.day);
   const td = todayStr(), cur = mk(td);
   const monthTotal = sum(planDue(key), x=>x.amount), leftAll = sum(list.filter(p=>p.active!==false), p=>planStats(p).leftAmt);
   const rows = list.map(p => {
@@ -2648,14 +2754,15 @@ function vPatr(){
   const aportes = a => sum(yr.flatMap(k=>txIn(k)).filter(t=>t.type==="transfer" && t.toAccountId===a.id && !isSaving(accById(t.accountId))), t=>t.amount);
   const rend = a => sum(yr.flatMap(k=>txIn(k)).filter(t=>t.type==="receita" && t.accountId===a.id && catById(t.catId)?.name==="Rendimentos"), t=>t.amount);
   return `<div class="grid">
-    <section class="card s8"><div class="card-h"><div><h2>Patrimônio líquido</h2><div class="sub">Tudo o que você tem menos o que deve no cartão</div></div></div>
+    <section class="card s8"><div class="card-h"><div><h2>Patrimônio líquido</h2><div class="sub">Tudo o que você tem menos o que deve no cartão e em empréstimos</div></div></div>
       <div class="row" style="flex-wrap:wrap;align-items:flex-end"><div class="big money">${fmt(W.liquido)}</div>${hist.length>1?(()=>{const d = W.liquido - hist[hist.length-2].liquido; return `<span class="chip ${d>=0?"good":"bad"}">${d>=0?"+":""}${fmt(d)} desde ${mShort(hist[hist.length-2].key)}</span>`;})():""}</div>
       ${lineChart(hist.map(h=>({label:mShort(h.key),value:h.liquido})),220)}
     </section>
     <section class="card s4"><div class="card-h"><h2>Composição</h2></div>
       <div class="segbar">${comp.map(c=>c.v>0?`<span style="width:${c.v/base*100}%;background:${GROUPS[c.k].color}"></span>`:"").join("")}</div>
       <div class="list">${comp.map(c=>`<div class="li"><span class="swatch" style="background:${GROUPS[c.k].color}"></span><span class="grow">${GROUPS[c.k].label}</span><span class="amt">${fmt(c.v)}</span><span class="tiny muted" style="width:3em;text-align:right">${Math.round(c.v/base*100)}%</span></div>`).join("")}
-      <div class="li"><span class="swatch" style="background:var(--bad)"></span><span class="grow">Dívida de cartão</span><span class="amt neg">−${fmt(W.divida).replace("−","")}</span><span style="width:3em"></span></div></div>
+      <div class="li"><span class="swatch" style="background:var(--bad)"></span><span class="grow">Dívida de cartão</span><span class="amt neg">−${fmt(W.divida).replace("−","")}</span><span style="width:3em"></span></div>
+      ${W.emprestimos>0?`<div class="li"><span class="swatch" style="background:var(--pink)"></span><span class="grow">Empréstimos</span><span class="amt neg">−${fmt(W.emprestimos)}</span><span style="width:3em"></span></div>`:""}</div>
       <div class="tiny muted">O valor comprometido como garantia de limite entra no patrimônio, mas não no saldo disponível.</div>
     </section>
     <section class="card s12"><div class="card-h"><div><h2>Reserva e investimentos</h2><div class="sub">Aportes e rendimentos nos últimos 12 meses</div></div></div>
@@ -2663,8 +2770,8 @@ function vPatr(){
       <div class="tiny muted">Para registrar rendimento, lance uma receita na categoria "Rendimentos" na conta de investimento.</div>
     </section>
     <section class="card s12"><div class="card-h"><h2>Histórico mensal</h2></div>
-      <div class="tscroll"><table class="t"><thead><tr><th>Mês</th><th>Disponível</th><th>Reserva</th><th>Investido</th><th>Comprometido</th><th>Dívida cartão</th><th>Líquido</th><th>Variação</th></tr></thead><tbody>
-      ${hist.slice().reverse().map((h,i,arr)=>{ const prev = arr[i+1]; const d = prev? h.liquido-prev.liquido : null; return `<tr><td>${mLabel(h.key)}</td><td>${fmt(h.disponivel)}</td><td>${fmt(h.reserva)}</td><td>${fmt(h.investido)}</td><td>${fmt(h.comprometido)}</td><td>${fmt(h.divida)}</td><td><b>${fmt(h.liquido)}</b></td><td class="${d==null?"":d>=0?"pos":"neg"}">${d==null?"—":(d>=0?"+":"")+fmt(d)}</td></tr>`; }).join("")}
+      <div class="tscroll"><table class="t"><thead><tr><th>Mês</th><th>Disponível</th><th>Reserva</th><th>Investido</th><th>Comprometido</th><th>Dívida cartão</th><th>Empréstimos</th><th>Líquido</th><th>Variação</th></tr></thead><tbody>
+      ${hist.slice().reverse().map((h,i,arr)=>{ const prev = arr[i+1]; const d = prev? h.liquido-prev.liquido : null; return `<tr><td>${mLabel(h.key)}</td><td>${fmt(h.disponivel)}</td><td>${fmt(h.reserva)}</td><td>${fmt(h.investido)}</td><td>${fmt(h.comprometido)}</td><td>${fmt(h.divida)}</td><td>${fmt(h.emprestimos||0)}</td><td><b>${fmt(h.liquido)}</b></td><td class="${d==null?"":d>=0?"pos":"neg"}">${d==null?"—":(d>=0?"+":"")+fmt(d)}</td></tr>`; }).join("")}
       </tbody></table></div></section>
   </div>`;
 }
@@ -2733,7 +2840,7 @@ function openModal({title, body, submitLabel="Salvar", onSubmit, del, wide, extr
   const f = document.querySelector("#mform input:not([type=hidden]),#mform select");
   if (f && window.matchMedia("(min-width:821px)").matches) f.focus();
 }
-function closeModal(){ MODAL = null; document.getElementById("modal-root").innerHTML = ""; }
+function closeModal(){ MODAL = null; document.getElementById("dp")?.remove(); document.getElementById("modal-root").innerHTML = ""; }
 function mErr(msg){ const e = document.getElementById("m-err"); if (e){ e.textContent = msg; e.hidden = false; } }
 const fd = () => Object.fromEntries(new FormData(document.getElementById("mform")).entries());
 
@@ -2801,7 +2908,7 @@ function txModal(t, preset={}){
 }
 function refreshTxModal(){
   const form = document.getElementById("mform"); if (!form) return;
-  refreshPlanPreview(); refreshTripTotal(); refreshTripFields();
+  refreshPlanPreview(); refreshLoanPreview(); refreshTripTotal(); refreshTripFields();
   const type = form.type?.value;
   const pv = document.getElementById("parc-preview");
   if (pv && type==="credito"){
@@ -3536,6 +3643,8 @@ document.addEventListener("click", e => {
     case "bio-on": enableBio(); break;
     case "bio-off": { const c = lockCfg(); delete c.bio; saveLockCfg(c); toast("Biometria desativada"); render(); break; }
     case "new-plan": planModal(); break;
+    case "new-loan": loanModal(); break;
+    case "edit-loan": loanModal(planById(id)); break;
     case "edit-plan": planModal(planById(id)); break;
     case "pay-plan": payPlan(planById(id), UI.month); break;
     case "forecast": forecastModal(el.dataset.k); break;
@@ -3671,6 +3780,56 @@ document.addEventListener("dragover", e => { const dz = e.target.closest?.("#xt-
 document.addEventListener("dragleave", e => { e.target.closest?.("#xt-drop")?.classList.remove("over"); });
 document.addEventListener("drop", e => { const dz = e.target.closest?.("#xt-drop"); if (!dz) return; e.preventDefault(); dz.classList.remove("over"); const f = e.dataTransfer?.files?.[0]; if (f) readStatement(f); });
 document.addEventListener("keydown", e => { if (!LOCK.locked || !document.getElementById("pin-dots") || document.getElementById("mform")) return; if (/^\d$/.test(e.key)) lockDigit(e.key); else if (e.key==="Backspace") lockDigit("del"); });
+
+/* ============ Seletor de data (substitui o calendário do navegador) ============ */
+const DP = {input:null, view:null};
+function dpEnhance(root){
+  (root||document).querySelectorAll('input[type="date"]:not(.dp-in):not(.xt-date)').forEach(inp => {
+    inp.classList.add("dp-in"); inp.readOnly = true; inp.setAttribute("aria-haspopup","dialog");
+    const open = e => { e.preventDefault(); dpOpen(inp); };
+    inp.addEventListener("click", open);
+    inp.addEventListener("keydown", e => { if (e.key==="Enter"||e.key===" "||e.key==="ArrowDown"){ open(e); } });
+  });
+}
+function dpOpen(inp){
+  DP.input = inp; const v = inp.value || todayStr(); DP.view = v.slice(0,7);
+  let el = document.getElementById("dp"); if (!el){ el = document.createElement("div"); el.id = "dp"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Escolher data"); document.body.appendChild(el); }
+  dpRender(); dpPlace();
+  setTimeout(()=>el.querySelector(".dp-d.sel, .dp-d.today, .dp-d")?.focus(), 0);
+}
+function dpPlace(){
+  const el = document.getElementById("dp"), inp = DP.input; if (!el || !inp) return;
+  if (window.matchMedia("(max-width:640px)").matches){ el.className = "dp sheet"; el.style.cssText = ""; return; }
+  el.className = "dp pop";
+  const r = inp.getBoundingClientRect(), W = 300, H = el.offsetHeight || 360;
+  let top = r.bottom + 6; if (top + H > innerHeight - 8) top = Math.max(8, r.top - H - 6);
+  let left = Math.min(r.left, innerWidth - W - 8);
+  el.style.cssText = `top:${top}px;left:${Math.max(8,left)}px`;
+}
+function dpRender(){
+  const el = document.getElementById("dp"); if (!el) return;
+  const key = DP.view, sel = DP.input?.value || "", td = todayStr();
+  const first = new Date(+key.slice(0,4), +key.slice(5,7)-1, 1).getDay(), n = daysIn(key);
+  let cells = ["D","S","T","Q","Q","S","S"].map(x=>`<span class="dp-h">${x}</span>`).join("");
+  for (let i=0;i<first;i++) cells += `<span></span>`;
+  for (let d=1; d<=n; d++){ const date = dateIn(key,d); cells += `<button type="button" class="dp-d ${date===sel?"sel":""} ${date===td?"today":""}" data-dp="${date}" aria-label="${d} de ${MESES[+key.slice(5)-1]} de ${key.slice(0,4)}" aria-pressed="${date===sel}">${d}</button>`; }
+  const shift = n => { const d = new Date(td+"T12:00:00"); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+  const yst = shift(-1), tmw = shift(1), local = x => x;
+  el.innerHTML = `<div class="dp-head"><button type="button" class="dp-nav" data-dpm="-1" aria-label="Mês anterior">‹</button><b>${MESES[+key.slice(5)-1]} <span>${key.slice(0,4)}</span></b><button type="button" class="dp-nav" data-dpm="1" aria-label="Próximo mês">›</button></div>
+    <div class="dp-quick"><button type="button" data-dp="${local(yst)}">Ontem</button><button type="button" data-dp="${td}">Hoje</button><button type="button" data-dp="${local(tmw)}">Amanhã</button></div>
+    <div class="dp-grid">${cells}</div>`;
+}
+function dpClose(){ document.getElementById("dp")?.remove(); const i = DP.input; DP.input = null; i?.focus(); }
+document.addEventListener("click", e => {
+  const el = document.getElementById("dp"); if (!el) return;
+  const m = e.target.closest("[data-dpm]"); if (m){ DP.view = addM(DP.view, +m.dataset.dpm); dpRender(); dpPlace(); return; }
+  const d = e.target.closest("[data-dp]");
+  if (d){ const inp = DP.input; inp.value = d.dataset.dp; inp.dispatchEvent(new Event("input",{bubbles:true})); inp.dispatchEvent(new Event("change",{bubbles:true})); dpClose(); return; }
+  if (!el.contains(e.target) && e.target !== DP.input) { document.getElementById("dp")?.remove(); DP.input = null; }
+}, true);
+document.addEventListener("keydown", e => { if (e.key==="Escape" && document.getElementById("dp")){ e.stopImmediatePropagation(); dpClose(); } }, true);
+window.addEventListener("resize", () => dpPlace());
+new MutationObserver(() => dpEnhance(document.getElementById("modal-root"))).observe(document.getElementById("modal-root") || document.body, {childList:true, subtree:true});
 document.addEventListener("keydown", e => { if (e.key==="Escape" && MODAL) closeModal(); });
 window.addEventListener("hashchange", () => { readHash(); render(); });
 let lastW = window.innerWidth, rzT = null;
