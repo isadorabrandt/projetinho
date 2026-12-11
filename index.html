@@ -371,9 +371,6 @@ div.c3-item{cursor:default} .c3-item .grow{flex:1;min-width:0} .c3-item b{font:7
 .hh-quick .qrow{display:flex;gap:8px;flex-wrap:wrap}
 .qchip{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:transform .12s,border-color .12s}
 .qchip:hover{border-color:var(--accent);transform:translateY(-1px)} .qchip.more{color:var(--accent)} .qchip svg{width:14px;height:14px}
-.home-tabs{display:flex;justify-content:center;position:sticky;top:8px;z-index:5}
-.home-tabs .seg{box-shadow:var(--shadow);border:1.5px solid var(--line);background:var(--surface-2)}
-.home-tabs .seg button{padding:9px 22px;font-size:14px}
 .setup-card .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .step{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:4px 12px;padding:14px;border:1.5px dashed var(--line);border-radius:14px}
 .step .btn{grid-column:2;justify-self:start;margin-top:6px}
@@ -381,7 +378,7 @@ div.c3-item{cursor:default} .c3-item .grow{flex:1;min-width:0} .c3-item b{font:7
 .step-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--f-display);background:var(--accent-soft);color:var(--accent);flex:none}
 .step.ok .step-n{background:var(--good);color:#fff} .step-n svg{width:16px;height:16px}
 .step .grow{flex:1;min-width:0}
-@media (max-width:760px){.home-hero{grid-template-columns:1fr;padding:22px 18px}.hh-flow{padding-left:0;border-left:0;padding-top:16px;border-top:1.5px dashed var(--line)}.hh-quick .qrow{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.qchip{white-space:nowrap;flex:none}.home-tabs{position:static}.home-tabs .seg{width:100%}.home-tabs .seg button{padding:8px 10px;font-size:13px}}
+@media (max-width:760px){.home-hero{grid-template-columns:1fr;padding:22px 18px}.hh-flow{padding-left:0;border-left:0;padding-top:16px;border-top:1.5px dashed var(--line)}.hh-quick .qrow{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.qchip{white-space:nowrap;flex:none}}
 .totals .tot-main{display:flex;flex-direction:row;gap:28px;align-items:flex-end;flex-wrap:wrap}
 .tot-num{display:flex;flex-direction:column;gap:2px}
 .spark-wrap{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}
@@ -1885,12 +1882,7 @@ function vGeral(){
   const prevK = addM(mk(todayStr()),-1);
   const retroCard = (+todayStr().slice(8,10) <= 10 && CFG.retroSeen !== prevK && (txIn(prevK).length || spentIn(prevK)>0)) ? `<section class="card s12 retro-card"><div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:200px"><h2>Sua retrospectiva de ${MESES[+prevK.slice(5)-1]} está pronta</h2><div class="tiny muted">Quanto entrou, quanto guardou, onde mais gastou e a comparação com o mês anterior.</div></div><button class="btn primary" data-act="retro" data-k="${prevK}">Ver retrospectiva</button><button class="btn ghost sm" data-act="retro-skip" data-k="${prevK}">Agora não</button></div></section>` : "";
   const rem = key===mk(todayStr()) ? remindersCard() : "";
-  const tab = ["resumo","mes","patrimonio"].includes(UI.homeTab) ? UI.homeTab : (lsGet("mf-home-tab")||"resumo");
-  const tabs = `<div class="s12 home-tabs"><div class="seg" role="tablist" aria-label="Seções da visão geral">${[["resumo","Resumo"],["mes","Mês em detalhe"],["patrimonio","Patrimônio"]].map(([k,l])=>`<button type="button" role="tab" data-act="home-tab" data-t="${k}" aria-pressed="${tab===k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div></div>`;
-  const body = tab==="mes" ? `${calendarCard(key)}${budCard.replace('class="card s5"','class="card s12"')}${alertCard}${forecastCard()}`
-    : tab==="patrimonio" ? `${strip}${accCard}${cardCard}${goalCard}${patCard}`
-    : `${salCard}${dueCard}${planCard}${whereCard}${topCard}`;
-  return `${tripBanner()}<div class="grid">${retroCard}${rem}${setupCard()}${hero}${tabs}${body}</div>`;
+  return `${tripBanner()}<div class="grid">${retroCard}${rem}${setupCard()}${hero}${salCard}${dueCard}${planCard}${whereCard}${topCard}${calendarCard(key)}${budCard.replace('class="card s5"','class="card s12"')}${alertCard}${strip}${accCard}${cardCard}${goalCard}${patCard}${forecastCard()}</div>`;
 }
 function wealthHistory(n){
   const end = UI.month > mk(todayStr()) ? mk(todayStr()) : UI.month, out=[];
@@ -3558,7 +3550,6 @@ document.addEventListener("click", e => {
     case "day": dayDetailModal(el.dataset.date); break;
     case "cal-sel": UI.calDay = el.dataset.date; render(); if (window.matchMedia("(max-width:760px)").matches) document.querySelector(".c2-side")?.scrollIntoView({behavior:"smooth",block:"nearest"}); break;
     case "new-tx-on": { closeModal(); txModal(null); const f = document.getElementById("mform"); if (f?.date) f.date.value = el.dataset.date; break; }
-    case "home-tab": UI.homeTab = el.dataset.t; lsSet("mf-home-tab", el.dataset.t); render(); break;
     case "setup-off": lsSet("mf-setup-off","1"); render(); break;
     case "bill-paid-out": { const b = CFG.bills.find(x=>x.id===id); if (b){ setBillPaidOutside(b, UI.month, true); saveCfg(); toast(`${b.name} marcada como paga, sem novo lançamento`); render(); } break; }
     case "bill-unpaid-out": { const b = CFG.bills.find(x=>x.id===id); if (b){ setBillPaidOutside(b, UI.month, false); saveCfg(); toast(`${b.name} voltou para pendente`); render(); } break; }
